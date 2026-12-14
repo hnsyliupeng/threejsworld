@@ -1,0 +1,29 @@
+{
+  "name": "sea-reel-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Sea Reel — a real-time Rust + Three.js reproduction of the sea-reel ocean/whale film: procedural ocean, procedural humpback, APIC-style spray, AgX grade and synthesized sound, all in the browser.",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "typecheck": "tsc --noEmit",
+    "check:glsl": "node scripts/check-glsl.mjs",
+    "test:core": "node scripts/run-node-bundle.mjs scripts/selftest.ts",
+    "framing": "node scripts/run-node-bundle.mjs scripts/framing.ts",
+    "build:wasm": "bash scripts/build-wasm.sh",
+    "core:golden": "node scripts/gen-golden.mjs",
+    "core:test": "cargo test --manifest-path crates/seareel-core/Cargo.toml"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@shaderfrog/glsl-parser": "^7.0.1",
+    "@types/three": "^0.187.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3"
+  }
+}

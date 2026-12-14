@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# wasm build output (regenerate with `npm run build:wasm`)
+public/wasm/
+crates/seareel-core/target/

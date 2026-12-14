@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Sea Reel · 海之卷 — Rust + Three.js 网页复刻</title>
+    <meta
+      name="description"
+      content="Sea Reel 的实时网页复刻：Rust 仿真核心 + Three.js 渲染。9.8 秒单镜到底——立起的浪、破浪而出的座头鲸、落下的浪唇与最后转向镜头的眼睛。全部由代码生成。"
+    />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#top">
+        <span class="brand-mark">◍</span>
+        <span class="brand-name">SEA REEL</span>
+        <span class="brand-sub">web</span>
+      </a>
+      <nav class="topnav">
+        <a href="#stage">镜头</a>
+        <a href="#gallery">画廊</a>
+        <a href="#build">拆解</a>
+        <a href="#sound">声音</a>
+        <a href="#notes">说明</a>
+      </nav>
+      <div class="topmeta">
+        <span class="chip dot" id="core-badge">RUST CORE</span>
+        <span class="chip">three.js <b id="three-version">—</b></span>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero wrap">
+        <div class="hero-kicker">9.80 s · 1920×1080 · 单镜到底 · 零外部素材</div>
+        <h1>海之卷 <span>Sea&nbsp;Reel</span></h1>
+        <p class="lede">
+          一道立起的浪挡在我和低垂的太阳之间。光透过浪，照出里面有一头鲸。它从浪壁上破出来，浪随即砸在我们俩身上。一个长镜头，实时，全部由代码长出来。
+        </p>
+        <p class="lede en">
+          A wall of sea stands up between us and the low sun. As it thins, the light comes through it and shows there is a
+          whale inside. The whale bursts out through the face of the wave, and the wave comes down on both of us.
+        </p>
+        <div class="hero-meta">
+          <div><span class="k">renders</span><span class="v">Rust 仿真核心 → WASM</span></div>
+          <div><span class="k">draws</span><span class="v">three.js · WebGL2 · AgX 调色</span></div>
+          <div><span class="k">assets</span><span class="v">0 张图 · 0 段音频 · 0 个模型</span></div>
+        </div>
+      </section>
+
+      <section class="stage-section wrap" id="stage">
+        <div class="stage" id="stage-frame">
+          <canvas id="view"></canvas>
+
+          <div class="hud hud-top">
+            <div class="hud-shot">
+              <span class="hud-index" id="hud-index">01</span>
+              <span class="hud-shotname" id="hud-shot">wave · sun</span>
+              <span class="hud-shotzh" id="hud-shotzh">浪 · 逆光</span>
+            </div>
+            <div class="hud-clock">
+              <span class="mono" id="hud-time">T 00.00</span>
+              <span class="hud-sep">/</span>
+              <span class="mono dim">09.80</span>
+            </div>
+          </div>
+
+          <div class="hud hud-right">
+            <div class="meter"><span>fps</span><b class="mono" id="hud-fps">—</b></div>
+            <div class="meter"><span>spray</span><b class="mono" id="hud-particles">—</b></div>
+            <div class="meter"><span>tris</span><b class="mono" id="hud-tris">—</b></div>
+            <div class="meter"><span>core</span><b class="mono" id="hud-core">—</b></div>
+          </div>
+
+          <div class="hud hud-bottom">
+            <div class="beats" id="beats"></div>
+            <div class="beat-label mono" id="beat-label">sun eclipsed by the wall</div>
+          </div>
+
+          <div class="loading" id="loading">
+            <div class="loading-inner">
+              <div class="spinner"></div>
+              <div class="loading-text" id="loading-text">正在长出海面与鲸 …</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="transport">
+          <button class="btn play" id="btn-play" aria-label="播放 / 暂停">
+            <span id="play-icon">❚❚</span>
+          </button>
+          <div class="scrub">
+            <input id="scrub" type="range" min="0" max="9.8" step="0.01" value="0" aria-label="时间轴" />
+            <div class="ticks" id="ticks"></div>
+          </div>
+          <div class="transport-right">
+            <button class="btn ghost" id="btn-loop" aria-pressed="true">loop</button>
+            <button class="btn ghost" id="btn-audio" aria-pressed="false">声音 off</button>
+            <button class="btn ghost" id="btn-free" aria-pressed="false">自由视角</button>
+            <label class="quality">
+              <span>质量</span>
+              <select id="quality">
+                <option value="low">低</option>
+                <option value="medium">中</option>
+                <option value="high" selected>高</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="gallery wrap" id="gallery">
+        <div class="section-head">
+          <h2>Gallery <span>画廊 · 由同一份仿真实时烘焙</span></h2>
+          <p class="section-note">
+            六张静帧不是贴图，而是启动时用同一个 WebGL 场景在六个时间点上真实渲染并烘焙出来的。点击任意一张即可把胶片卷到那一刻。
+          </p>
+        </div>
+        <div class="gallery-grid" id="gallery-grid"></div>
+      </section>
+
+      <section class="build wrap" id="build">
+        <div class="section-head">
+          <h2>Built from scratch <span>拆解 · 每一件都是算出来的</span></h2>
+          <p class="section-note">
+            原片是 CUDA + OptiX 的离线渲染（503.3M 网格单元、170.1M 粒子、1024 spp）。这里是它的实时网页版：把“形状”留在同一处，把规模换到浏览器付得起的程度。
+          </p>
+        </div>
+        <div class="build-grid">
+          <table class="build-table">
+            <thead>
+              <tr>
+                <th>组件</th>
+                <th>实现</th>
+                <th>本页实测</th>
+              </tr>
+            </thead>
+            <tbody id="build-rows"></tbody>
+          </table>
+          <aside class="build-side">
+            <h3>Rust 核心</h3>
+            <p>
+              波谱与 Gerstner 求值、白水粒子积分、鲸体剖面/SDF、以及 Minnaert 气泡与鲸歌的 DSP 都写在
+              <code>crates/seareel-core</code> 里，通过 <code>wasm-bindgen</code> 暴露给页面。控制台 <span class="mono">npm run build:wasm</span>
+              即可编译成 WASM；编译产物缺失时，页面自动退回一份逐函数对应的 TypeScript 镜像，数值由
+              <code>scripts/gen-golden.mjs</code> 生成的黄金向量交叉校验。
+            </p>
+            <div class="core-readout">
+              <div><span>backend</span><b class="mono" id="core-backend">—</b></div>
+              <div><span>crate</span><b class="mono">seareel-core</b></div>
+              <div><span>bindings</span><b class="mono">wasm-bindgen</b></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="sound wrap" id="sound">
+        <div class="section-head">
+          <h2>Sound <span>声音 · 从同一份遥测里长出来</span></h2>
+        </div>
+        <div class="sound-grid">
+          <div class="sound-copy">
+            <p>
+              没有音频文件。海浪是一列泊松分布的阻尼 <b>Minnaert 气泡共振器</b>（半径 r 的气泡固有频率 ≈ 3.26 / r Hz）；7.46 秒浪唇合上时是一记 42 Hz 的压力砰击；
+              座头鲸的呻吟是锯齿波过两个共振峰（≈320 / 820 Hz）再加卷积混响；镜头下水后整体被 380 Hz 低通“声学悬崖”切掉。
+            </p>
+            <button class="btn solid" id="btn-sound">开启声音 · 需要一次点击</button>
+            <p class="tiny">
+              浏览器的自动播放策略要求用户手势。开启后与胶片时钟同步：事件表见 <code>core/audio.ts → scoreEvents()</code>。
+            </p>
+          </div>
+          <div class="sound-viz">
+            <canvas id="waveform" width="720" height="200"></canvas>
+            <div class="sound-caption mono">minnaert bubble bank · 1.5 mm – 34 mm</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="notes wrap" id="notes">
+        <div class="section-head">
+          <h2>Notes <span>还原了什么，替换了什么</span></h2>
+        </div>
+        <div class="notes-grid">
+          <div>
+            <h3>照着原片做的</h3>
+            <ul>
+              <li><b>胶片时钟</b>：9.8 s 的片子映射到 6.5 s 的海面时间，飞行段被放慢（<code>render/clock.py</code>）。</li>
+              <li><b>曝光曲线</b>：镜头下水后开大 2.1→4.9 档；水下白平衡偏冷（<code>post.py</code> 的 <code>uw</code>）。</li>
+              <li><b>六个节拍</b>：0.8 / 2.5 / 4.5 / 6.5 / 7.6 / 9.3 s，镜头从浪壁后退、被拍进水里、最后停在眼睛上。</li>
+              <li><b>7.46 s 的铰链</b>：浪唇落下 → 声学悬崖 → 充气湍流 → 眼睛在 9.36 s 转向镜头。</li>
+              <li><b>调色</b>：AgX 式的对数编码、矩阵内嵌、六次多项式 sigmoid，再把饱和的绿往青里拉。</li>
+            </ul>
+          </div>
+          <div>
+            <h3>为浏览器换掉的</h3>
+            <ul>
+              <li><b>3D 压力求解</b> → 7 条方向波谱 + 1 道解析主浪；破碎度用表面雅可比近似，不跑 multigrid。</li>
+              <li><b>1,024 spp 路径追踪</b> → 光栅化 + 一个 AgX 后处理，体积光用着色器里的解析散射近似。</li>
+              <li><b>2040 万粒子</b> → 1.4–6.2 万（可调质量），同一套阻力/重力/风场积分与碰撞消亡。</li>
+              <li><b>74,102 顶点的离线鲸</b> → 约 3.5 万顶点的实时程序化鲸，保留剖面样条、喉褶、瘤突与独立眼窝。</li>
+              <li><b>83 GB 流体缓存</b> → 0 字节：一切都是每一帧现算的。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <footer class="foot wrap">
+        <div class="foot-left">
+          <div class="brand small"><span class="brand-mark">◍</span><span class="brand-name">SEA REEL</span><span class="brand-sub">web</span></div>
+          <p class="tiny">
+            向 <a href="https://github.com/JimGHTB12/sea-reel" target="_blank" rel="noreferrer">JimGHTB12/sea-reel</a>
+            致敬：一部完全由代码生成的 9.8 秒海洋影片。本页是它面向 Web 的实时复刻。
+          </p>
+        </div>
+        <div class="foot-right mono tiny">
+          <div>rust core · wasm-bindgen</div>
+          <div>three.js r187 · WebGL2</div>
+          <div>no external assets</div>
+        </div>
+      </footer>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
