@@ -464,7 +464,8 @@ export class Stage {
     )
 
     this.simTick++
-    if (this.simTick % 2 === 0 && !this.simHarvesting) {
+    const every = this.quality === 'high' ? 2 : 3
+    if (this.simTick % every === 0 && !this.simHarvesting) {
       this.simHarvesting = true
       void field.harvest().finally(() => {
         this.simHarvesting = false

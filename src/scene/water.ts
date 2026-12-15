@@ -230,7 +230,7 @@ void main() {
     float hd = texture2D(uSimTex, vSimUv - vec2(0.0, uSimTexel.y)).x;
     float hu = texture2D(uSimTex, vSimUv + vec2(0.0, uSimTexel.y)).x;
     vec3 sn = normalize(vec3((hl - hr) * 0.5 / uSimDx, 1.0, (hd - hu) * 0.5 / uSimDx));
-    N = normalize(mix(N, sn, vSimMask * 0.55));
+    N = normalize(mix(N, sn, vSimMask * 0.72));
     simFoam = texture2D(uSimTex, vSimUv).z * vSimMask;
   }
   if (!gl_FrontFacing) N = -N;
@@ -243,10 +243,13 @@ void main() {
     float fres = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
 
     vec3 R = reflect(-V, N);
-    vec3 skyUp = mix(uSkyHorizon, uSkyZenith, pow(clamp(R.y, 0.0, 1.0), 0.6));
+    // a grazing sea reflects the horizon, but a lake of water is not a mirror of
+    // cream sky: the reflection carries the water's own tint
+    vec3 skyUp = mix(uSkyHorizon, uSkyZenith, pow(clamp(R.y, 0.0, 1.0), 0.35));
     // reflections that point down see the water, which is much darker
     vec3 skyDown = uDeep * 1.4;
     vec3 skyRefl = mix(skyUp, skyDown, clamp(-R.y * 3.5, 0.0, 1.0)) * 0.55;
+    skyRefl = mix(skyRefl, skyRefl * vec3(0.55, 0.98, 0.90), 0.65);
 
     vec3 H = normalize(L + V);
     float specPow = mix(420.0, 70.0, vFoam);
@@ -280,12 +283,19 @@ void main() {
     float fn2 = texture2D(uFoamTex, vWorldPos.xz * 0.58 - vec2(uTime * 0.03, uTime * 0.018), 1.5).r;
     // whitewater: the fold of the surface, the top of the crest, and the lip
     float crestNorm = clamp(vHeight / max(uWallAmp, 0.6), 0.0, 1.6);
-    float crestFoam = smoothstep(0.84, 1.0, crestNorm) * smoothstep(0.2, 1.2, uWallAmp);
-    float foamMask = clamp(vFoam * 0.85 + crestFoam * (0.15 + 1.30 * fn) * smoothstep(0.22, 0.78, fn2 * 0.6 + fn) + simFoam * 1.35, 0.0, 1.0);
+    // with the simulated field running it brings its own whitewater, so the
+    // analytic crest cap stands down (it was tuned for the analytic wave and
+    // painted the whole simulated plateau white)
+    float crestFoam = smoothstep(0.84, 1.0, crestNorm) * smoothstep(0.2, 1.2, uWallAmp) * (1.0 - uSimOn);
+    // where the simulated field saturates (a basin of whitewater) break the lid
+    // back into lace with a fast noise so it still reads as foam, not paint
+    float fn3 = texture2D(uFoamTex, vWorldPos.xz * 1.65 + vec2(-uTime * 0.02, uTime * 0.05), 3.5).r;
+    float simTerm = pow(simFoam, 1.9) * 1.05 * (0.40 + 0.98 * fn3);
+    float foamMask = clamp(vFoam * (0.85 - 0.35 * uSimOn) + crestFoam * (0.15 + 1.30 * fn) * smoothstep(0.22, 0.78, fn2 * 0.6 + fn) + simTerm, 0.0, 1.0);
     float streaks = smoothstep(0.34, 0.98, fn * 0.85 + fn2 * 0.5);
-    float foam = smoothstep(0.46, 0.95, foamMask + 0.18 * fn2) * (0.30 + 0.95 * streaks);
+    float foam = smoothstep(0.52, 1.02, foamMask + 0.16 * fn2) * (0.26 + 0.98 * streaks);
     foam = clamp(foam, 0.0, 1.0) * 0.92;
-    col = mix(col, uFoamColor * (0.55 + 0.65 * uSunStrength), foam * uFoamAmount);
+    col = mix(col, uFoamColor * (0.50 + 0.62 * uSunStrength), foam * uFoamAmount * 0.86);
 
     alpha = clamp(mix(0.965, 0.995, max(vFoam, foam)) - 0.13 * thin * back, 0.80, 1.0);
 
@@ -374,7 +384,7 @@ export class Water {
     const waveA = waves.map((w) => new THREE.Vector4(w.dx, w.dz, w.amp, (Math.PI * 2) / w.len))
     const waveB = waves.map((w) => new THREE.Vector4(w.steep, w.phase, OceanCoreOmega(w.len), w.len))
 
-    const geometry = new THREE.PlaneGeometry(360, 360, 340, 340)
+    const geometry = new THREE.PlaneGeometry(360, 360, 460, 460)
     geometry.rotateX(-Math.PI / 2)
 
     const uniforms: Record<string, THREE.IUniform> = {

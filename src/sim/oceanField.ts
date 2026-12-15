@@ -41,8 +41,8 @@ export interface OceanStats {
   crest: number
 }
 
-const GRID = 256
-const SIZE = 256 // metres covered by the grid
+const GRID = 384
+const SIZE = 200 // metres covered by the grid (≈0.52 m cells)
 const FLOATS = 32 // uniform struct size in f32 (padded to 128 bytes)
 
 export class OceanField {
@@ -167,8 +167,8 @@ export class OceanField {
 
       // the patch is centred a little ahead of the camera path, where the film
       // happens; outside it the analytic swell still carries the horizon
-      const originX = -136
-      const originZ = -128
+      const originX = -96
+      const originZ = -100
 
       return new OceanField(
         device,
@@ -210,7 +210,7 @@ export class OceanField {
     u[2] = SIZE / GRID
     u[3] = 0.10 // damping
     u[4] = 0.04 // viscosity
-    u[5] = 1.15 // foam decay per second
+    u[5] = 2.2 // foam decay per second
     u[6] = 1.5 // foam spread
     u[7] = 2.0 // foam threshold
     u[8] = p.crestX
@@ -219,7 +219,7 @@ export class OceanField {
     u[11] = p.target
     u[12] = 3.0 // maker damping: the servo converges instead of ringing
     u[13] = p.crestZ * 0.8
-    u[14] = 4.8 // maker band width
+    u[14] = 3.6 // maker band width
     u[15] = 0.6 // wind amplitude
     u[16] = p.time
     u[17] = p.whaleX

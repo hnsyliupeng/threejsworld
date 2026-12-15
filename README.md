@@ -50,32 +50,38 @@ The water is simulated, not authored. `src/sim/oceanField.ts` runs a height-fiel
 ocean on the GPU in **WebGPU compute**, in the spirit of
 [matsuoka-601/WebGPU-Ocean](https://github.com/matsuoka-601/WebGPU-Ocean):
 
-* A 256 × 256 field over a 256 m patch (1 m cells), state `vec4(h, v, foam, wallMask)`
-  in two storage buffers that ping-pong once per substep; one `@compute @workgroup_size(8,8)`
-  dispatch of the linear wave equation per substep.
+* A 384 × 384 field over a 200 m patch (0.52 m cells, origin `(-96, -100)`), state
+  `vec4(h, v, foam, wallMask)` in two storage buffers that ping-pong once per substep;
+  one `@compute @workgroup_size(8,8)` dispatch of the linear wave equation per substep,
+  a 32-float uniform block (dt, c², dx, damping, viscosity, foam decay/diffusion/threshold,
+  crest frame, maker, wind, time, whale impulse, grid) driving every knob from the CPU.
 * **Shoaling**: the wave speed drops to 26 % where the hero crest stands, so the
   front piles up and steepens instead of spreading out — the cheap stand-in for a
   FLIP solve's wave face.
 * **Wave maker**: a narrow servo band follows the film's `wallAmp` track and damps
   its own velocity, so the modelled crest converges to the authored envelope
-  (probe: 12.6 m against a 12.5 m target) instead of ringing.
+  (probe: 12.51 m against the film's 12.5 m apex) instead of ringing.
 * **The whale displaces water**: its vertical speed near the surface is injected as
   a radial impulse each step, so the breach leaves a real wake.
-* **Whitewater** is born where the field folds or moves fast, gated to the top of the
-  crest, then spreads and decays — the foam channel drives the shader's foam mask.
+* **Whitewater** is born where the field folds or moves fast (`slope·1.9 + |v|·0.26`),
+  gated to the top of the crest, then **advects downhill** with a semi-Lagrangian step at
+  two scales before it decays — without that the foam sat on the crest like a cornice
+  instead of streaking down the face. The foam channel drives the shader's foam mask.
 * Wind noise keeps the surface alive between beats; the grid also feeds the CPU
   probes (`surfaceAt`), so the lens clearance follows the simulated crest.
 
 Crossing back to the renderer: the film is drawn with three.js's WebGL renderer, and
 a WebGL2 context cannot read a WebGPU texture, so the field is copied into a staging
-buffer and `mapAsync`'d a few times a second; the numbers become (a) a 256² float
-texture the water shader samples, and (b) a grid the director probes. The cost is a
-512 KB round trip every other frame, measured — not a per-frame stall.
+buffer and `mapAsync`'d every second or third frame (quality-dependent); the numbers
+become (a) a 384² float texture the water shader samples (bilinear on the GPU, and the
+shader re-derives the normal from it at 0.72 weight against the analytic one), and (b) a
+grid the director probes. The cost is a 2.4 MB round trip every 2–3 frames, measured —
+not a per-frame stall.
 
 If the browser has no WebGPU adapter, `?sim=0` is set, or the create call throws,
 `uSimOn` stays 0 and the water falls back to the analytic Gerstner + hero wall that
 this project started with. The HUD reports which ocean is actually running
-(`core: webgpu 512²` vs `ts`), and the page never depends on the compute path.
+(`core: webgpu 384²` vs `ts`), and the page never depends on the compute path.
 
 ### The sea shading (`src/scene/water.ts`, `src/core/ocean.ts`)
 
@@ -126,7 +132,7 @@ To keep the two halves honest, `scripts/gen-golden.mjs` runs the TypeScript core
 | Framing | `npm run framing` — per-beat screen-space report (whale in/out of frame, crest height, sun behind the wave) |
 | Goldens | `npm run core:golden` regenerates the Rust fixture from the TS core |
 | Rust | **not compiled, not run** — no toolchain here |
-| WebGPU ocean | WGSL compiles clean (`compileLog()` empty), pipeline runs on a SwiftShader adapter, probes converge (crest 12.6 m vs 12.5 target), foam field nonzero, read-back lands, both paths render |
+| WebGPU ocean | WGSL compiles clean (`compileLog()` empty), pipeline runs on a SwiftShader adapter, probes converge (crest 12.51 m vs 12.5 target at 4.5 s, 9.62 m vs 9.2 m at 0.8 s; back face 12.4 m, far field −0.11 m), foam field nonzero and advecting, read-back lands, both paths render |
 | Rendering | checked in headless Chromium (SwiftShader, ~1 fps): no shader errors, 347 k triangles, the boots, the transport and the gallery all work. Look is **still off** the reference: see below. |
 
 ### Known gaps (honest list)

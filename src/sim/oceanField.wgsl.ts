@@ -73,6 +73,18 @@ fn cell(x: i32, y: i32, n: i32) -> i32 {
   return cy * n + cx;
 }
 
+fn foamNear(px: vec2<f32>, n: i32) -> f32 {
+  let x0 = i32(floor(px.x));
+  let y0 = i32(floor(px.y));
+  let tx = clamp(px.x - f32(x0), 0.0, 1.0);
+  let ty = clamp(px.y - f32(y0), 0.0, 1.0);
+  let a = src[cell(x0, y0, n)].z;
+  let b = src[cell(x0 + 1, y0, n)].z;
+  let c = src[cell(x0, y0 + 1, n)].z;
+  let d = src[cell(x0 + 1, y0 + 1, n)].z;
+  return mix(mix(a, b, tx), mix(c, d, tx), ty);
+}
+
 @compute @workgroup_size(8, 8)
 fn step(@builtin(global_invocation_id) gid: vec3<u32>) {
   let n = i32(P.n);
@@ -100,7 +112,7 @@ fn step(@builtin(global_invocation_id) gid: vec3<u32>) {
   let su = (worldX - P.crestX) / 26.0;
   let sz = worldZ / P.crestZ;
   let wallMask = exp(-su * su) * exp(-sz * sz);
-  let c2 = P.c2 * (1.0 - 0.74 * wallMask);
+  let c2 = P.c2 * (1.0 - 0.86 * wallMask);
 
   var v = s.y + (c2 * lap + P.visc * lapV - P.damping * s.y) * P.dt;
 
@@ -131,11 +143,27 @@ fn step(@builtin(global_invocation_id) gid: vec3<u32>) {
   // face, not to the whole lifted body of water
   let hFrac = clamp(h / max(P.crestTarget, 0.5), 0.0, 1.6);
   let gate = smoothstep(0.58, 0.97, hFrac);
-  let burst = smoothstep(P.foamThresh, P.foamThresh * 2.2, (slope * 1.5 + abs(v) * 0.22) * (0.30 + 0.95 * gate));
+  let burst = smoothstep(P.foamThresh, P.foamThresh * 2.0, (slope * 1.9 + abs(v) * 0.26) * (0.30 + 0.95 * gate));
+  // whitewater runs down the face: semi-Lagrangian advection along the
+  // downhill direction, sampled at two offsets so it stretches into streaks
+  let grad2 = vec2<f32>(gx, gz);
+  let gLen = sqrt(grad2.x * grad2.x + grad2.y * grad2.y);
+  var carried = s.z;
+  if (gLen > 1e-4) {
+    let flowDir = -grad2 / gLen;
+    let speed = (0.7 + 2.4 * abs(v)) * clamp(gLen * 1.8, 0.15, 1.0);
+    let stepCells = speed * P.dt / P.dx;
+    let here = vec2<f32>(f32(x), f32(y));
+    let near = foamNear(here + flowDir * stepCells, n);
+    let far = foamNear(here + flowDir * stepCells * 2.4, n);
+    carried = max(near, far * 0.82);
+  }
   let spread = 0.25 * (l.z + r.z + d.z + u.z);
-  var foam = s.z * (1.0 - P.foamDecay * P.dt);
+  // dense whitewater drains faster than a thin scum, so foam cannot pool up
+  // to a solid white lid inside a basin
+  var foam = carried * (1.0 - P.foamDecay * (1.0 + 2.2 * carried) * P.dt);
   foam = max(foam, burst);
-  foam = mix(foam, spread, clamp(P.foamDiff * P.dt, 0.0, 1.0));
+  foam = mix(foam, spread, clamp(P.foamDiff * P.dt * 0.35, 0.0, 1.0));
 
   dst[i] = vec4<f32>(h, v, clamp(foam, 0.0, 1.0), wallMask);
 }
