@@ -20,5 +20,10 @@ export default defineConfig({
   build: {
     target: 'es2022',
     assetsInlineLimit: 0,
+    // two pages: the film, and the beach shore-break scene built on the same
+    // WebGPU field
+    rollupOptions: {
+      input: { main: 'index.html', beach: 'beach.html' },
+    },
   },
 })

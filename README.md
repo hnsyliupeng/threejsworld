@@ -34,6 +34,10 @@ Useful query parameters (handy for stills and look-dev):
 | `?bake=0` | skip baking the six gallery stills (much faster first paint) |
 | `?sim=0` | force the analytic ocean, even when WebGPU is available |
 
+There is a second page built on the same field: **`/beach.html`** — a shore break
+seen from the sand (see [below](#a-second-scene-the-shore-break-beachhtml)). It
+takes `?sim=0` and `?t=<seconds>` too.
+
 ---
 
 ## How the film is put together
@@ -89,6 +93,39 @@ Seven Gerstner waves carry the far field and (in fallback mode) a skewed standin
 
 Fragment shading: fresnel sky reflection, a low sun with a broken glitter path, *optical* subsurface transmission (`exp(-σ · column)` above the point, so the crest glows and the deep face goes emerald then black), whitewater from the Jacobian fold + crest band + lip, an explicit aerial-perspective haze, and a separate branch for the view from *under* the surface.
 
+### A second scene: the shore break (`beach.html`)
+
+![shore break](docs/beach-shorebreak.png)
+
+The same kernel runs a beach when it is given a sloping bottom instead of a
+wall (`ShoreParams` on `field.step()`). In that mode:
+
+* **Depth** is `(shoreZ - z) · slope` — 1:13 here — and the wave speed is
+  `√(g·d)`, so the swell slows and shortens as it climbs the bottom. The
+  `g·∇d·∇h` term of the conservation-form shallow-water equation is carried
+  explicitly (scaled ×3.2: on a 0.5 m grid the finite differences only resolve
+  part of Green's law — this is the one deliberately tuned piece).
+* **The wavemaker is a moving wall**, a Dirichlet row at the offshore edge
+  swinging with the swell period. A servo band, which is what the film uses,
+  injects water and the sea slowly floods; a wall injects crests and troughs
+  equally, so the mean level stays put.
+* **Breaking**: a crest may not exceed `0.50 · d`. The excess is dumped as
+  whitewater, the velocity is cut, the bore rolls on. Measured on the
+  SwiftShader adapter after 12 s: 1.5 m swell in 4.4 m of water, breaking from
+  z ≈ −20 shoreward, foam 0.5–0.9 through the surf zone, and a swash that runs
+  up the sand.
+* **Foam drifts shoreward** (`drift`, m/s) instead of downhill, and decays more
+  slowly in thin water, so the wash lingers where the sand is wet.
+* `src/scene/beach.ts` renders it: a displaced water plane sampling the field
+  texture, a sand plane with a wet band and a lacy swash whose reach the CPU
+  drives from `field.heightAt(0, shoreZ - 6)`.
+
+**What the height field cannot do here**: it cannot overturn, so there is no
+tube or lip — a breaking crest is a steepened mound with whitewater on it, not
+a curling face. To keep it readable the vertex shader lifts a breaking crest by
+up to 2× (`smoothstep(0.35, 0.95, foam)`), which is authored, not simulated.
+The swash sheet is a shader, not a second fluid.
+
 ### The whale (`src/core/whale.ts`, `src/scene/whale.ts`)
 
 A procedural humpback built ring by ring from a body-width profile (`profileProbe`), ~19 k vertices: 16.2 m long, 4.6 m tall, 8.3 m flipper half-span, with a hump behind the dorsal, a throat-pleat field, scalloped flippers, serrated flukes, a tubercled rostrum and a pale ventral field. The rig animates pitch/roll/yaw, a travelling body undulation, flipper and fluke oscillation, and a gaze target; the eye is a local frame used by the camera handoff at the end.
@@ -133,6 +170,7 @@ To keep the two halves honest, `scripts/gen-golden.mjs` runs the TypeScript core
 | Goldens | `npm run core:golden` regenerates the Rust fixture from the TS core |
 | Rust | **not compiled, not run** — no toolchain here |
 | WebGPU ocean | WGSL compiles clean (`compileLog()` empty), pipeline runs on a SwiftShader adapter, probes converge (crest 12.51 m vs 12.5 target at 4.5 s, 9.62 m vs 9.2 m at 0.8 s; back face 12.4 m, far field −0.11 m), foam field nonzero and advecting, read-back lands, both paths render |
+| Beach scene | renders, WGSL clean, swell shoals and breaks (see above); the look is a **first pass** — see the gaps |
 | Rendering | checked in headless Chromium (SwiftShader, ~1 fps): no shader errors, 347 k triangles, the boots, the transport and the gallery all work. Look is **still off** the reference: see below. |
 
 ### Known gaps (honest list)
@@ -141,6 +179,10 @@ To keep the two halves honest, `scripts/gen-golden.mjs` runs the TypeScript core
 * The underwater ending (8.1–9.8 s) is the weakest beat: the dive reads as a teal fog and the eye macro does not yet resolve into a clear eye-and-pupil composition.
 * The whale's lit side is brighter and more "clay" than the graded film; the skin is a vertex-colour field, not the original's textured 74 k-vertex mesh.
 * No path-traced look: no true caustics, no volumetric spray, no motion blur.
+* The beach page (added for the “can we do a shore break?” question) is the
+  first pass, not a matched shot: the surf zone reads as a flat white sheet at
+  distance, the wet sand is a dull grey-brown rather than glossy, and there is
+  no overturning lip or tube. Its palette was set numerically, not by eye.
 * Nothing here was tuned by eye on a real GPU — only through SwiftShader at 1 fps and through numeric probes.
 
 ### Look-dev tooling (kept in the repo on purpose)

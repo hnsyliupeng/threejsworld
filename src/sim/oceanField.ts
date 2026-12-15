@@ -16,6 +16,26 @@ import * as THREE from 'three'
 import { SplitMix64 } from '../core/rng'
 import { STEP_WGSL } from './oceanField.wgsl'
 
+/** A sloped beach bottom: the same solver, with depth instead of a wall. */
+export interface ShoreParams {
+  /** world z of the waterline */
+  shoreZ: number
+  /** metres of depth gained per metre offshore */
+  slope: number
+  /** offshore swell height, metres */
+  swellAmp: number
+  /** swell period, seconds */
+  swellPeriod: number
+  /** world z of the piston band that drives the swell */
+  swellZ: number
+  /** half-width of that band, metres */
+  swellBand: number
+  /** breaking limit: a wave may not exceed this fraction of the local depth */
+  breakGamma: number
+  /** shoreward drift applied to foam, m/s */
+  drift: number
+}
+
 export interface OceanParams {
   /** target crest height for the wave-maker band, metres */
   target: number
@@ -27,6 +47,8 @@ export interface OceanParams {
   /** upward velocity of the whale where it crosses the surface, m/s */
   whaleImpulse: number
   time: number
+  /** present = run the beach solver instead of the deep-water wall */
+  shore?: ShoreParams | null
 }
 
 export interface OceanStats {
@@ -43,7 +65,7 @@ export interface OceanStats {
 
 const GRID = 384
 const SIZE = 200 // metres covered by the grid (≈0.52 m cells)
-const FLOATS = 32 // uniform struct size in f32 (padded to 128 bytes)
+const FLOATS = 40 // uniform struct size in f32 (padded to 160 bytes)
 
 export class OceanField {
   readonly texture: THREE.DataTexture
@@ -95,7 +117,10 @@ export class OceanField {
   }
 
   /** null when the browser has no usable WebGPU adapter — never throws */
-  static async create(renderer?: THREE.WebGLRenderer): Promise<OceanField | null> {
+  static async create(
+    renderer?: THREE.WebGLRenderer,
+    origin?: { x: number; z: number },
+  ): Promise<OceanField | null> {
     if (typeof navigator === 'undefined' || !('gpu' in navigator)) return null
     try {
       const adapter = await navigator.gpu.requestAdapter()
@@ -165,10 +190,11 @@ export class OceanField {
       texture.wrapT = THREE.ClampToEdgeWrapping
       texture.needsUpdate = true
 
-      // the patch is centred a little ahead of the camera path, where the film
-      // happens; outside it the analytic swell still carries the horizon
-      const originX = -96
-      const originZ = -100
+      // by default the patch is centred a little ahead of the film's camera
+      // path, where the wall stands; the beach page puts it offshore of the
+      // waterline instead
+      const originX = origin ? origin.x : -96
+      const originZ = origin ? origin.z : -100
 
       return new OceanField(
         device,
@@ -229,6 +255,23 @@ export class OceanField {
     u[21] = GRID
     u[22] = this.originX
     u[23] = this.originZ
+
+    // shore mode: a sloping bottom and a swell driven from offshore
+    const sh = p.shore
+    if (sh) {
+      u[24] = 1
+      u[25] = sh.shoreZ
+      u[26] = sh.slope
+      u[27] = 9.81
+      u[28] = sh.breakGamma
+      u[29] = sh.drift
+      u[30] = sh.swellAmp
+      u[31] = (Math.PI * 2) / Math.max(1, sh.swellPeriod)
+      u[32] = sh.swellZ
+      u[33] = sh.swellBand
+    } else {
+      for (let i = 24; i <= 33; i++) u[i] = 0
+    }
     this.device.queue.writeBuffer(this.uniform, 0, u)
 
     const encoder = this.device.createCommandEncoder()

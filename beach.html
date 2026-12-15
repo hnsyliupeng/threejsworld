@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Shore break · 沙滩碎浪（WebGPU 海洋）</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🌊</text></svg>" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #dfe8ee;
+        --dim: #8fa2b0;
+        --line: rgba(180, 210, 230, 0.16);
+        --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, monospace;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: #06080c; overflow: hidden; }
+      #view { display: block; width: 100vw; height: 100vh; }
+      #hud {
+        position: fixed;
+        left: 18px;
+        bottom: 16px;
+        font: 11px/1.6 var(--mono);
+        letter-spacing: 0.04em;
+        color: var(--dim);
+        text-transform: uppercase;
+        pointer-events: none;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+      }
+      #hud b { color: var(--ink); font-weight: 500; }
+      #hud-sim.off { color: #d9a06a; }
+      #nav {
+        position: fixed;
+        right: 18px;
+        top: 16px;
+        font: 11px/1.6 var(--mono);
+        letter-spacing: 0.04em;
+      }
+      #nav a {
+        color: var(--dim);
+        text-decoration: none;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 12px;
+        backdrop-filter: blur(6px);
+        background: rgba(8, 14, 20, 0.4);
+      }
+      #nav a:hover { color: var(--ink); border-color: rgba(180, 210, 230, 0.4); }
+      #loading {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        gap: 10px;
+        text-align: center;
+        background: radial-gradient(circle at 50% 45%, #1b2a36, #06080c 70%);
+        color: var(--ink);
+        font: 12px/1.7 var(--mono);
+        letter-spacing: 0.08em;
+        transition: opacity 0.6s ease;
+      }
+      #loading.hidden { opacity: 0; pointer-events: none; }
+      #loading .t { font-size: 15px; letter-spacing: 0.22em; text-transform: uppercase; }
+      #loading .s { color: var(--dim); font-size: 11px; }
+      #loading .bar { width: 180px; height: 1px; background: var(--line); margin: 4px auto 0; overflow: hidden; }
+      #loading .bar i { display: block; width: 40%; height: 100%; background: var(--ink); animation: slide 1.2s ease-in-out infinite; }
+      @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(350%); } }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="nav"><a href="./index.html">← 回到电影 · sea-reel</a></div>
+    <div id="hud">
+      <div><b id="hud-sim">core: booting</b> · shore break</div>
+      <div><span id="hud-time">0.0 s</span> · height field 384² · 沙滩碎浪</div>
+    </div>
+    <div id="loading">
+      <div class="t">Shore break</div>
+      <div class="s" id="loading-text">启动…</div>
+      <div class="bar"><i></i></div>
+    </div>
+    <script type="module" src="./src/beach.ts"></script>
+  </body>
+</html>

@@ -43,6 +43,20 @@ struct Params {
   n: f32,
   originX: f32,
   originZ: f32,
+  // --- shore mode (all zero for the film's deep-water wall) -------------
+  /** 1 = a beach: depth comes from a slope, a swell is driven offshore */
+  shore: f32,
+  shoreZ: f32,
+  shoreSlope: f32,
+  gravity: f32,
+  /** breaking limit, h > breakGamma * depth */
+  breakGamma: f32,
+  /** shoreward foam drift, m/s */
+  shoreDrift: f32,
+  swellAmp: f32,
+  swellOmega: f32,
+  swellZ: f32,
+  swellBand: f32,
   // uniform structs must be padded to a multiple of 16 bytes
   pad0: f32,
   pad1: f32,
@@ -50,7 +64,6 @@ struct Params {
   pad3: f32,
   pad4: f32,
   pad5: f32,
-  pad6: f32,
 };
 `
 
@@ -107,25 +120,79 @@ fn step(@builtin(global_invocation_id) gid: vec3<u32>) {
   let worldX = P.originX + f32(x) * P.dx;
   let worldZ = P.originZ + f32(y) * P.dx;
 
+  // ---------------------------------------------------------------- depth
+  // In shore mode the bottom is a plane sloping up toward the beach, so the
+  // wave speed sqrt(g d) falls off as the water shallows and the front of the
+  // swell steepens by itself. In the film's mode the only "bottom" is the mask
+  // under the hero crest, and the wave-maker builds the wall.
+  var depth = 1000.0;
+  if (P.shore > 0.5) {
+    depth = max(0.02, (P.shoreZ - worldZ) * P.shoreSlope);
+  }
+
   // shoaling: the water runs shallower where the crest is built, so the front
   // of the wave steepens instead of spreading out
   let su = (worldX - P.crestX) / 26.0;
   let sz = worldZ / P.crestZ;
-  let wallMask = exp(-su * su) * exp(-sz * sz);
-  let c2 = P.c2 * (1.0 - 0.86 * wallMask);
+  var wallMask = exp(-su * su) * exp(-sz * sz);
+  if (P.shore > 0.5) {
+    wallMask = 0.0;
+  }
+  var c2 = P.c2 * (1.0 - 0.86 * wallMask);
 
-  var v = s.y + (c2 * lap + P.visc * lapV - P.damping * s.y) * P.dt;
+  // grad of the height field, needed by both the shoaling term and foam flow
+  let gx = (r.x - l.x) * 0.5 / P.dx;
+  let gz = (u.x - d.x) * 0.5 / P.dx;
+
+  var acc = c2 * lap;
+  if (P.shore > 0.5) {
+    // linear shallow-water operator in conservation form:
+    //   d2h/dt2 = g * div(d * grad h) = g d lap(h) + g grad(d) . grad(h)
+    // the second term is what makes the wave grow as the bottom comes up
+    c2 = clamp(P.gravity * depth, 0.15, P.c2);
+    // g grad(d) . grad(h): the swell has to climb the bottom. The second-order
+    // scheme only resolves part of that on a 0.5 m grid, so the term is scaled
+    // up; it is the one deliberately "tuned" piece of the shore physics.
+    acc = c2 * lap + 3.2 * P.gravity * (-P.shoreSlope) * gz;
+  }
+
+  // bottom friction: a bore running over sand loses far more than a swell in
+  // deep water
+  var damp = P.damping;
+  if (P.shore > 0.5) {
+    damp = P.damping + 0.05 * clamp(1.0 - depth / 3.0, 0.0, 1.0);
+    // offshore, deep water is where the swell comes from: soak up whatever the
+    // beach reflects so the pattern stays a clean train of swells
+    damp += 0.9 * smoothstep(6.5, 9.0, depth);
+  }
+
+  var v = s.y + (acc + P.visc * lapV - damp * s.y) * P.dt;
 
   // wave maker: a servo band that follows the film's crest envelope
   let mu = (worldX - P.crestX) / P.makerWidth;
   let mz = worldZ / P.makerHalfZ;
-  let maker = exp(-mu * mu) * exp(-mz * mz);
+  var maker = exp(-mu * mu) * exp(-mz * mz);
+  if (P.shore > 0.5) {
+    maker = 0.0;
+  }
   v += ((P.crestTarget - s.x) * P.makerStrength - s.y * P.makerDamp) * maker * P.dt;
+
+  // shore mode: the offshore edge is a moving wall — a Dirichlet condition that
+  // swings up and down with the swell period. Unlike a servo band it adds no
+  // water, so the sea does not slowly flood while it makes waves.
+  var swell = 0.0;
+  if (P.shore > 0.5 && worldZ < P.swellZ) {
+    let phase = P.time * P.swellOmega;
+    let drive = P.swellAmp * (0.80 * sin(phase) + 0.20 * sin(phase * 1.61 + 1.2));
+    v = drive * P.swellOmega * 0.62;
+    dst[i] = vec4<f32>(drive, v, s.z, 0.0);
+    return;
+  }
 
   // wind: a slow noise field, so the sea is never a flat sheet
   let w1 = hash21(vec2<f32>(floor(worldX * 0.09), floor(worldZ * 0.09)) + floor(P.time * 0.7));
   let w2 = hash21(vec2<f32>(floor(worldX * 0.31 + 11.0), floor(worldZ * 0.31 + 7.0)) + floor(P.time * 1.3));
-  v += (w1 - 0.5) * P.windAmp * P.dt + (w2 - 0.5) * P.windAmp * 0.45 * P.dt * maker;
+  v += (w1 - 0.5) * P.windAmp * P.dt + (w2 - 0.5) * P.windAmp * 0.45 * P.dt * max(maker, swell * 0.35);
 
   // the whale displaces water where its body crosses the surface
   let dwx = worldX - P.whaleX;
@@ -133,35 +200,75 @@ fn step(@builtin(global_invocation_id) gid: vec3<u32>) {
   let gw = exp(-(dwx * dwx + dwz * dwz) / (P.whaleR * P.whaleR));
   v += P.whaleImpulse * gw * P.dt;
 
-  let h = s.x + v * P.dt;
+  var h = s.x + v * P.dt;
+  if (P.shore > 0.5) {
+    // a hard lid: the solver may not throw a 30 m spike at the waterline
+    let cap = 2.6 + depth * 0.9;
+    if (abs(h) > cap) {
+      h = sign(h) * cap;
+      v *= 0.4;
+    }
+  }
+
+  // breaking: in the shallows a wave cannot stand taller than a fraction of
+  // the water under it, so the excess is dumped as whitewater and the bore
+  // carries on as a foam-covered roller
+  var broke = 0.0;
+  if (P.shore > 0.5) {
+    let limit = P.breakGamma * depth;
+    if (h > limit) {
+      broke = clamp((h - limit) / max(limit, 0.05), 0.0, 1.0);
+      h = limit + (h - limit) * 0.35;
+      v *= 0.55;
+    }
+  }
 
   // whitewater: born where the surface folds (steep gradient) or moves fast
-  let gx = (r.x - l.x) * 0.5 / P.dx;
-  let gz = (u.x - d.x) * 0.5 / P.dx;
   let slope = sqrt(gx * gx + gz * gz);
   // whitewater clings to the top of the crest and the steepest part of the
   // face, not to the whole lifted body of water
   let hFrac = clamp(h / max(P.crestTarget, 0.5), 0.0, 1.6);
   let gate = smoothstep(0.58, 0.97, hFrac);
-  let burst = smoothstep(P.foamThresh, P.foamThresh * 2.0, (slope * 1.9 + abs(v) * 0.26) * (0.30 + 0.95 * gate));
+  var burst = smoothstep(P.foamThresh, P.foamThresh * 2.0, (slope * 1.9 + abs(v) * 0.26) * (0.30 + 0.95 * gate));
+  if (P.shore > 0.5) {
+    // on the beach the whitewater comes from the break itself: a crest that is
+    // using up its whole depth allowance is about to fall over, and the cells
+    // that actually fell over boil
+    let ratio = h / max(P.breakGamma * depth, 0.06);
+    burst = max(burst, smoothstep(0.74, 1.02, ratio) * 0.75);
+    burst = max(burst, smoothstep(0.004, 0.09, broke));
+  }
   // whitewater runs down the face: semi-Lagrangian advection along the
   // downhill direction, sampled at two offsets so it stretches into streaks
   let grad2 = vec2<f32>(gx, gz);
   let gLen = sqrt(grad2.x * grad2.x + grad2.y * grad2.y);
   var carried = s.z;
+  var flow = vec2<f32>(0.0, 0.0);
   if (gLen > 1e-4) {
-    let flowDir = -grad2 / gLen;
+    flow = -grad2 / gLen;
+  }
+  if (P.shore > 0.5) {
+    // the wash does not sit still on a beach: the bore pushes the foam up the
+    // sand and the backwash pulls it down again
+    flow = normalize(flow * clamp(gLen * 2.0, 0.0, 1.0) + vec2<f32>(0.0, P.shoreDrift));
+  }
+  if (gLen > 1e-4 || P.shore > 0.5) {
     let speed = (0.7 + 2.4 * abs(v)) * clamp(gLen * 1.8, 0.15, 1.0);
     let stepCells = speed * P.dt / P.dx;
     let here = vec2<f32>(f32(x), f32(y));
-    let near = foamNear(here + flowDir * stepCells, n);
-    let far = foamNear(here + flowDir * stepCells * 2.4, n);
+    let near = foamNear(here + flow * stepCells, n);
+    let far = foamNear(here + flow * stepCells * 2.4, n);
     carried = max(near, far * 0.82);
   }
   let spread = 0.25 * (l.z + r.z + d.z + u.z);
   // dense whitewater drains faster than a thin scum, so foam cannot pool up
   // to a solid white lid inside a basin
-  var foam = carried * (1.0 - P.foamDecay * (1.0 + 2.2 * carried) * P.dt);
+  var decay = P.foamDecay;
+  if (P.shore > 0.5) {
+    // foam lives longer where the water is thin, so the wash lingers on the sand
+    decay = P.foamDecay * mix(0.62, 1.0, clamp(depth / 2.5, 0.0, 1.0));
+  }
+  var foam = carried * (1.0 - decay * (1.0 + 2.2 * carried) * P.dt);
   foam = max(foam, burst);
   foam = mix(foam, spread, clamp(P.foamDiff * P.dt * 0.35, 0.0, 1.0));
 
