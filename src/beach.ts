@@ -162,6 +162,7 @@ interface BeachDebug {
   probe: (x: number, z: number) => { h: number | null; foam: number }
   setTime: (t: number) => void
   runup: () => number
+  show: (what: string, on: boolean) => void
   field: () => OceanField | null
   beach: Beach
 }
@@ -190,6 +191,10 @@ const debug: BeachDebug = {
   },
   runup: () => runningWash,
   field: () => field,
+  show: (what: string, on: boolean) => {
+    if (what === 'water') beach.showWater(on)
+    if (what === 'sand') beach.showSand(on)
+  },
   beach,
 }
 

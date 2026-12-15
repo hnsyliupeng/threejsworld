@@ -121,10 +121,12 @@ wall (`ShoreParams` on `field.step()`). In that mode:
   drives from `field.heightAt(0, shoreZ - 6)`.
 
 **What the height field cannot do here**: it cannot overturn, so there is no
-tube or lip — a breaking crest is a steepened mound with whitewater on it, not
-a curling face. To keep it readable the vertex shader lifts a breaking crest by
-up to 2× (`smoothstep(0.35, 0.95, foam)`), which is authored, not simulated.
-The swash sheet is a shader, not a second fluid.
+tube or lip. Two pieces of the look are therefore authored on top of the field:
+the vertex shader lifts a breaking crest by up to 2× (`smoothstep(0.22, 0.85,
+foam)`) and tilts it forward over its own face (the local `dh/dz` of the front),
+which gives the silhouette of a wave about to fall; the fragment shader then
+leans the normal with that tilt. It reads as a white-capped roller, not as a
+curling wave. The swash sheet is a shader, not a second fluid.
 
 ### The whale (`src/core/whale.ts`, `src/scene/whale.ts`)
 
@@ -179,10 +181,14 @@ To keep the two halves honest, `scripts/gen-golden.mjs` runs the TypeScript core
 * The underwater ending (8.1–9.8 s) is the weakest beat: the dive reads as a teal fog and the eye macro does not yet resolve into a clear eye-and-pupil composition.
 * The whale's lit side is brighter and more "clay" than the graded film; the skin is a vertex-colour field, not the original's textured 74 k-vertex mesh.
 * No path-traced look: no true caustics, no volumetric spray, no motion blur.
-* The beach page (added for the “can we do a shore break?” question) is the
-  first pass, not a matched shot: the surf zone reads as a flat white sheet at
-  distance, the wet sand is a dull grey-brown rather than glossy, and there is
-  no overturning lip or tube. Its palette was set numerically, not by eye.
+* The beach page (added for the “can we do a shore break?” question) is not a
+  matched shot. The breaking crest is a white shelf rather than a curling lip;
+  because the field is single-valued, the foam that the kernel puts on the
+  surface has no thickness to shade, so at 20–40 m it flattens into a sheet.
+  The wet sand reads as a pale ramp, not as glossy dark sand. Reaching the
+  reference frame needs a real fluid renderer (particles or a depth/thickness
+  pair with the van der Laan screen-space filter, as WebGPU-Ocean does) — a
+  second WebGPU pipeline, not a shader tweak.
 * Nothing here was tuned by eye on a real GPU — only through SwiftShader at 1 fps and through numeric probes.
 
 ### Look-dev tooling (kept in the repo on purpose)

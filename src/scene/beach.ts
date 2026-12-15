@@ -46,6 +46,7 @@ uniform float uSimSize;
 uniform vec2 uSimOrigin;
 varying vec3 vWorld;
 varying float vH;
+varying float vFace;
 
 float simAt(vec2 w) {
   if (uSimOn < 0.5) return 0.0;
@@ -64,10 +65,22 @@ float simFoam0(vec2 w) {
 void main() {
   vec4 wp = modelMatrix * vec4(position, 1.0);
   float h = simAt(wp.xz);
-  // the field is a smooth height function: where it is breaking, push the crest
-  // up so the roller reads as a wave and not as a long ripple
-  float brk = simFoam0(wp.xz);
-  wp.y += h * (1.0 + 1.05 * smoothstep(0.35, 0.95, brk));
+  float brk = smoothstep(0.22, 0.85, simFoam0(wp.xz));
+
+  // where the surface drops fast toward the beach we are on the front of a
+  // crest; where it is also high and breaking, the crest is tilted forward over
+  // its own face. A single-valued height field cannot overturn, so this is the
+  // authored stand-in for a lip — the silhouette of a wave about to fall.
+  float off = 1.7;
+  float hOff = simAt(wp.xz - vec2(0.0, off));    // offshore side
+  float hShore = simAt(wp.xz + vec2(0.0, off));  // shoreward side
+  float face = clamp((hOff - hShore) / off, 0.0, 1.8);
+  float lift = smoothstep(0.0, 1.1, h);
+
+  wp.z += face * lift * brk * 2.5;
+  wp.y += h * (1.0 + 1.05 * brk) + face * lift * brk * 0.28;
+
+  vFace = face * brk;
   vH = h;
   vWorld = wp.xyz;
   gl_Position = projectionMatrix * viewMatrix * wp;
@@ -95,6 +108,7 @@ uniform float uSlope;
 uniform float uShoreWash;
 varying vec3 vWorld;
 varying float vH;
+varying float vFace;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -141,25 +155,37 @@ void main() {
   vec2 rp = vWorld.xz;
   float n1 = texture2D(uFoamTex, rp * 0.21 + vec2(uTime * 0.020, uTime * 0.014), 1.0).r;
   float n2 = texture2D(uFoamTex, rp * 0.07 - vec2(uTime * 0.010, uTime * 0.016), 1.0).r;
-  float atten = exp(-dist * 0.035);
-  N = normalize(N + vec3(n1 - 0.5, 0.0, n2 - 0.5) * 0.85 * atten);
+  float atten = exp(-dist * 0.010) / (1.0 + dist * 0.035);
+  N = normalize(N + vec3(n1 - 0.5, 0.0, n2 - 0.5) * 1.35 * atten);
+
+  // the leaning face has a steeper normal than the field's own slope
+  if (vFace > 0.01) {
+    N = normalize(vec3(N.x * (1.0 + 0.5 * vFace), N.y * (1.0 - 0.55 * vFace), N.z + 0.75 * vFace));
+  }
 
   float depth = max(0.0, (uShoreZ - vWorld.z) * uSlope);
   float waterDepth = max(0.0, depth + vH);
 
   float ndv = clamp(dot(N, V), 0.0, 1.0);
   float fres = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
+  // a sheet a few centimetres deep is not a mirror: the broken surface scatters
+  // most of the sky away and the sand under it shows through instead
+  float sheetF = mix(0.28, 1.0, smoothstep(0.10, 1.20, max(0.0, (uShoreZ - vWorld.z) * uSlope + vH)));
+  fres *= sheetF;
 
   // body colour: turquoise over sand, deep blue offshore
   vec3 body = mix(uShallow, uDeep, smoothstep(0.25, 5.0, waterDepth));
   // light coming through the back of a crest: the lip glows, the trough does not
   float crest = clamp(vH / 1.5, 0.0, 1.2) * smoothstep(0.15, 1.1, waterDepth);
-  body += uShallow * crest * crest * 0.85 + uShallow * 0.06;
+  body += uShallow * crest * crest * 0.55 + uShallow * 0.05;
   body *= 0.50 + 0.62 * clamp(dot(N, L), 0.0, 1.0);
 
   vec3 R = reflect(-V, N);
-  vec3 refl = seaSky(R) * mix(0.10, 0.55, fres);
-  vec3 col = mix(body, refl, fres * 0.88);
+  // the reflected sky is dimmed and blued by the water in front of it: without
+  // this the sea is a mirror of the sky all the way to the horizon and reads as
+  // pale haze instead of deep water
+  vec3 refl = mix(seaSky(R), uDeep * 3.0 + uSkyHorizon * 0.12, 0.46) * mix(0.16, 0.72, fres);
+  vec3 col = mix(body, refl, fres * 0.80);
 
   // sun: a tight glint plus a broad sheen of the whole sky
   vec3 H = normalize(L + V);
@@ -175,21 +201,24 @@ void main() {
   float fn = fbm(fp + vec2(uTime * 0.030, -uTime * 0.055));
   float fn2 = fbm(fp * 2.7 - vec2(uTime * 0.05, uTime * 0.02));
   float fine = texture2D(uFoamTex, vWorld.xz * 1.7, 0.0).r * exp(-dist * 0.06);
+  float cells = fbm(fp * 6.5 + vec2(-uTime * 0.09, uTime * 0.07));
   float simFoam = simFoamAt(vWorld.xz);
   float dzShore = vWorld.z - uShoreZ;                       // landward of the waterline
-  float wash = smoothstep(0.42, 0.0, waterDepth) * uShoreWash * smoothstep(1.5, -3.5, dzShore);
+  float wash = smoothstep(0.30, 0.0, waterDepth) * uShoreWash * smoothstep(1.2, -2.5, dzShore);
   float foamRamp = simFoam * (0.30 + 1.25 * fn) * (0.55 + 0.70 * fn2)
                  + wash * (0.18 + 1.0 * fn2)
                  + fine * 0.05 * simFoam;
   float foam = smoothstep(0.30, 1.00, foamRamp);
+  // bubbles break the sheet up: dense lace in the thick of it, holes at the edge
+  foam *= 0.55 + 0.75 * cells;
   vec3 foamCol = uFoamColor * (0.62 + 0.42 * clamp(dot(N, L) * 0.5 + 0.7, 0.0, 1.0));
   col = mix(col, foamCol, foam);
 
   // a thin film of water over the sand is see-through
   float sheet = smoothstep(0.0, 0.26, waterDepth);
-  vec3 sheetCol = uShallow * (0.95 + 0.9 * clamp(dot(N, L), 0.0, 1.0));
+  vec3 sheetCol = uShallow * (1.05 + 0.85 * clamp(dot(N, L), 0.0, 1.0)) + uShallow * 0.10;
   col = mix(sheetCol, col, smoothstep(0.05, 0.5, waterDepth));
-  float alpha = clamp(smoothstep(0.015, 0.42, waterDepth) * 0.92 + sheet * 0.55 + foam * 0.95, 0.0, 1.0);
+  float alpha = clamp(smoothstep(0.015, 0.42, waterDepth) * 0.92 + sheet * 0.58 + foam, 0.0, 1.0);
   if (waterDepth < -0.12) alpha = 0.0;
   // the far edge of the mesh melts into the horizon haze
   float far = smoothstep(420.0, 1400.0, dist);
@@ -260,7 +289,12 @@ void main() {
   // wet sand is a mirror of the sky at grazing angles
   vec3 R = reflect(-V, N);
   float fres = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 4.0);
-  col = mix(col, mix(vec3(0.30, 0.30, 0.27), uSkyHorizon * 0.9, 0.35), wet * fres * 0.16);
+  // a wet surface is a broad sheen, not a mirror: the sky is smeared across it
+  col += mix(uSkyHorizon, uSkyZenith, 0.35) * pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.0) * wet * 0.22;
+  col = mix(col, mix(vec3(0.22, 0.235, 0.235), uSkyHorizon * 0.95, 0.45), wet * fres * 0.20);
+  // a wet beach mirrors the sun along the waterline
+  vec3 H = normalize(normalize(uSunDir) + V);
+  col += uSunColor * pow(clamp(dot(normalize(vec3(0.0, 1.0, -slopeZ)), H), 0.0, 1.0), 90.0) * wet * 0.55;
 
   // the swash itself: a thin sheet of water with a lacy edge, and the backwash
   // pulling narrow streams back toward the sea
@@ -300,8 +334,8 @@ export class Beach {
     this.scene.fog = null
     this.camera = new THREE.PerspectiveCamera(40, width / height, 0.2, 6000)
     // standing at the top of the wash, eye height, looking out to sea
-    this.camera.position.set(0.6, 1.90 + 12 * SHORE.sandSlope, SHORE.z + 12)
-    this.camera.lookAt(0.0, 0.88, -30)
+    this.camera.position.set(0.5, 1.92 + 12 * SHORE.sandSlope, SHORE.z + 12)
+    this.camera.lookAt(0.0, 0.86, -30)
 
     this.sky.material.uniforms.uZenith.value.setRGB(0.045, 0.140, 0.380)
     this.sky.material.uniforms.uHorizon.value.setRGB(0.185, 0.310, 0.450)
@@ -309,9 +343,11 @@ export class Beach {
     this.scene.add(this.sky.mesh)
 
     // ---------------------------------------------------------------- water
-    const waterGeo = new THREE.PlaneGeometry(900, 300, 430, 150)
+    // the plane runs from far offshore to behind the camera, so its near edge
+    // never shows up as a line across the sand
+    const waterGeo = new THREE.PlaneGeometry(900, 308, 430, 158)
     waterGeo.rotateX(-Math.PI / 2)
-    waterGeo.translate(0, 0, -119) // z from -269 to +31: reaches just past the waterline
+    waterGeo.translate(0, 0, -116) // z from -270 to +38
     const waterMat = new THREE.ShaderMaterial({
       vertexShader: WATER_VERT,
       fragmentShader: WATER_FRAG,
@@ -328,13 +364,13 @@ export class Beach {
         uSunColor: { value: new THREE.Color(1.0, 0.96, 0.88) },
         uSkyZenith: { value: new THREE.Color(0.045, 0.140, 0.380) },
         uSkyHorizon: { value: new THREE.Color(0.185, 0.310, 0.450) },
-        uDeep: { value: new THREE.Color(0.008, 0.045, 0.095) },
-        uShallow: { value: new THREE.Color(0.055, 0.250, 0.235) },
+        uDeep: { value: new THREE.Color(0.010, 0.048, 0.088) },
+        uShallow: { value: new THREE.Color(0.030, 0.135, 0.130) },
         uFoamColor: { value: new THREE.Color(0.86, 0.91, 0.93) },
         uTime: { value: 0 },
         uShoreZ: { value: SHORE.z },
         uSlope: { value: SHORE.slope },
-        uShoreWash: { value: 0.20 },
+        uShoreWash: { value: 0.12 },
       },
     })
     this.water = new THREE.Mesh(waterGeo, waterMat)
@@ -360,8 +396,8 @@ export class Beach {
         uSandSlope: { value: SHORE.sandSlope },
         uRunup: { value: 3.2 },
         uSwash: { value: 0.55 },
-        uSandDry: { value: new THREE.Color(0.098, 0.070, 0.046) },
-        uSandWet: { value: new THREE.Color(0.036, 0.027, 0.019) },
+        uSandDry: { value: new THREE.Color(0.072, 0.050, 0.032) },
+        uSandWet: { value: new THREE.Color(0.078, 0.055, 0.036) },
       },
     })
     this.sand = new THREE.Mesh(sandGeo, sandMat)
@@ -416,11 +452,11 @@ export class Beach {
     // a slow drift of the eye, and the horizon breathing with it
     const sway = Math.sin(time * 0.31) * 0.30 + Math.sin(time * 0.13 + 1.7) * 0.18
     const bob = Math.sin(time * 0.47) * 0.035 + Math.sin(time * 0.19 + 2.1) * 0.022
-    this.camera.position.set(0.6 + sway, 1.90 + 12 * SHORE.sandSlope + bob, SHORE.z + 12)
-    this.camera.lookAt(sway * 1.6, 0.88 + bob * 0.5, -30)
+    this.camera.position.set(0.5 + sway, 1.92 + 12 * SHORE.sandSlope + bob, SHORE.z + 12)
+    this.camera.lookAt(sway * 1.6, 0.86 + bob * 0.5, -30)
 
     this.grade.update({
-      exposure: 1.0,
+      exposure: 0.74,
       uw: 0,
       time,
       droplet: 0,
@@ -437,6 +473,14 @@ export class Beach {
 
   render(): void {
     this.grade.render()
+  }
+
+  /** look-dev: hide a layer to see what is actually drawing a band of pixels */
+  showWater(on: boolean): void {
+    this.water.visible = on
+  }
+  showSand(on: boolean): void {
+    this.sand.visible = on
   }
 
   get simActive(): boolean {
