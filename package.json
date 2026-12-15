@@ -22,6 +22,7 @@
   "devDependencies": {
     "@shaderfrog/glsl-parser": "^7.0.1",
     "@types/three": "^0.187.0",
+    "@webgpu/types": "^0.1.74",
     "esbuild": "^0.28.2",
     "typescript": "^7.0.2",
     "vite": "^8.4.3"

@@ -147,11 +147,23 @@ function updateTelemetry(tm: StageTelemetry): void {
   if (rowWhale) rowWhale.textContent = `${tm.whaleVerts.toLocaleString('en-US')} 顶点 · 16 m`
   const rowG = document.querySelector('[data-live="waves"]') as HTMLElement | null
   if (rowG) rowG.textContent = `${tm.waveBands} 波 + 主浪 · ${tm.bubbles} 气泡`
+  const rowS = document.querySelector('[data-live="sim"]') as HTMLElement | null
+  if (rowS) {
+    rowS.textContent = tm.sim
+      ? `${tm.sim.grid}² 高度场 · 泡沫均值 ${tm.sim.foam.toFixed(2)} · 峰值 ${tm.sim.crest.toFixed(1)} m`
+      : '解析 Gerstner（本机无 WebGPU）'
+  }
+  // the HUD tells the truth about which ocean is actually running
+  if (tm.sim && el.hudCore.textContent !== null) {
+    el.hudCore.textContent = `webgpu ${tm.sim.grid}²`
+    el.hudCore.dataset.sim = 'on'
+  }
 }
 
 // -------------------------------------------------------------------- build --
 function buildTable(): void {
   const rows: [string, string, string][] = [
+    ['GPU 海洋场', 'sim/oceanField.ts · WebGPU', '<span data-live="sim">—</span>'],
     ['海洋表面', 'water.ts · ocean.ts', '<span data-live="wall">—</span>'],
     ['白水 / 飞沫 / 气泡', 'spray.ts', '<span data-live="particles">—</span>'],
     ['程序化座头鲸', 'whale.ts', '<span data-live="whale">—</span>'],

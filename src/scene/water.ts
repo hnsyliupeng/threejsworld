@@ -27,10 +27,20 @@ uniform float uCrestX;
 uniform float uCrestZ;
 uniform float uWallWidth;
 
+// the GPU ocean: a height/foam field computed in WebGPU and handed over as a
+// float texture. uSimOn == 0 keeps the analytic wave, so the shader stays
+// usable on machines without WebGPU.
+uniform sampler2D uSimTex;
+uniform float uSimOn;
+uniform vec2 uSimOrigin;
+uniform float uSimSize;
+
 varying vec3 vWorldPos;
 varying vec3 vNormal;
 varying float vFoam;
 varying float vHeight;
+varying vec2 vSimUv;
+varying float vSimMask;
 
 float wallShape(float u) {
   // steep front face, long back: the water piles up on the side that breaks
@@ -48,6 +58,19 @@ float wallHeightAt(vec2 p) {
 void main() {
   vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz;
   vec2 p = wp.xz;
+
+  // --- simulated surface ---------------------------------------------------
+  float simMask = 0.0;
+  float simH = 0.0;
+  vec2 simUv = vec2(0.0);
+  if (uSimOn > 0.5) {
+    simUv = (p - uSimOrigin) / uSimSize;
+    vec2 edge = smoothstep(vec2(0.0), vec2(0.06), simUv) * smoothstep(vec2(0.0), vec2(0.06), 1.0 - simUv);
+    simMask = edge.x * edge.y;
+    if (simMask > 0.002) simH = texture2D(uSimTex, simUv).x;
+  }
+  vSimUv = simUv;
+  vSimMask = simMask;
 
   vec3 disp = vec3(0.0);
   // gerstner tangents
@@ -152,6 +175,10 @@ uniform float uWallLip;
 uniform float uCrestX;
 uniform float uWallWidth;
 uniform float uDbg;
+uniform float uSimOn;
+uniform sampler2D uSimTex;
+uniform vec2 uSimTexel;
+uniform float uSimDx;
 uniform vec3 uFogColor;
 uniform float uFogDensity;
 uniform float uExposure;
@@ -160,6 +187,8 @@ varying vec3 vWorldPos;
 varying vec3 vNormal;
 varying float vFoam;
 varying float vHeight;
+varying vec2 vSimUv;
+varying float vSimMask;
 
 // cheap value noise for the underwater "beaten air"
 float hash(vec2 p) {
@@ -192,6 +221,17 @@ void main() {
     vec2 slope = vec2(n1 - 0.5, n2 - 0.5) * 1.05 + vec2(n3 - 0.5) * 0.55;
     float atten = exp(-dist * 0.024);
     N = normalize(N + vec3(slope.x, 0.0, slope.y) * (0.35 + 0.65 * (1.0 - clamp(N.y, 0.0, 1.0))) * atten);
+  }
+  float simFoam = 0.0;
+  if (uSimOn > 0.5 && vSimMask > 0.01) {
+    // central differences on the height field give the true surface normal
+    float hl = texture2D(uSimTex, vSimUv - vec2(uSimTexel.x, 0.0)).x;
+    float hr = texture2D(uSimTex, vSimUv + vec2(uSimTexel.x, 0.0)).x;
+    float hd = texture2D(uSimTex, vSimUv - vec2(0.0, uSimTexel.y)).x;
+    float hu = texture2D(uSimTex, vSimUv + vec2(0.0, uSimTexel.y)).x;
+    vec3 sn = normalize(vec3((hl - hr) * 0.5 / uSimDx, 1.0, (hd - hu) * 0.5 / uSimDx));
+    N = normalize(mix(N, sn, vSimMask * 0.55));
+    simFoam = texture2D(uSimTex, vSimUv).z * vSimMask;
   }
   if (!gl_FrontFacing) N = -N;
 
@@ -241,7 +281,7 @@ void main() {
     // whitewater: the fold of the surface, the top of the crest, and the lip
     float crestNorm = clamp(vHeight / max(uWallAmp, 0.6), 0.0, 1.6);
     float crestFoam = smoothstep(0.84, 1.0, crestNorm) * smoothstep(0.2, 1.2, uWallAmp);
-    float foamMask = clamp(vFoam * 0.85 + crestFoam * (0.15 + 1.30 * fn) * smoothstep(0.22, 0.78, fn2 * 0.6 + fn), 0.0, 1.0);
+    float foamMask = clamp(vFoam * 0.85 + crestFoam * (0.15 + 1.30 * fn) * smoothstep(0.22, 0.78, fn2 * 0.6 + fn) + simFoam * 1.35, 0.0, 1.0);
     float streaks = smoothstep(0.34, 0.98, fn * 0.85 + fn2 * 0.5);
     float foam = smoothstep(0.46, 0.95, foamMask + 0.18 * fn2) * (0.30 + 0.95 * streaks);
     foam = clamp(foam, 0.0, 1.0) * 0.92;
@@ -360,6 +400,12 @@ export class Water {
       uClarity: { value: 0 },
       uFoamAmount: { value: 1 },
       uDbg: { value: 0 },
+      uSimTex: { value: null },
+      uSimOn: { value: 0 },
+      uSimOrigin: { value: new THREE.Vector2(0, 0) },
+      uSimSize: { value: 256 },
+      uSimTexel: { value: new THREE.Vector2(1 / 256, 1 / 256) },
+      uSimDx: { value: 1 },
       uFogColor: { value: new THREE.Color(0.012, 0.030, 0.030) },
       uFogDensity: { value: 0.006 },
       uExposure: { value: 1 },
@@ -459,6 +505,21 @@ export class Water {
     fu.uExposure.value = s.exposure
     fu.uSunDir.value.copy(s.sunDir)
     fu.uSunStrength.value = s.sunStrength
+  }
+
+  /** hand the GPU ocean over to the shader (called once the compute device is up) */
+  setSim(sim: { texture: THREE.Texture; size: number; grid: number; originX: number; originZ: number } | null): void {
+    const u = this.material.uniforms
+    if (!sim) {
+      u.uSimOn.value = 0
+      return
+    }
+    u.uSimTex.value = sim.texture
+    u.uSimOrigin.value.set(sim.originX, sim.originZ)
+    u.uSimSize.value = sim.size
+    u.uSimTexel.value.set(1 / sim.grid, 1 / sim.grid)
+    u.uSimDx.value = sim.size / sim.grid
+    u.uSimOn.value = 1
   }
 
   /** CPU probe used by the director to keep the lens out of the water */

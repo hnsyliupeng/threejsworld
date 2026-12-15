@@ -13,6 +13,7 @@ import { Sky } from './sky'
 import { WhaleRig } from './whale'
 import { FishSchool } from './fish'
 import { Motes, SprayView } from './particles'
+import { OceanField } from '../sim/oceanField'
 import { Grade } from './post'
 import { makeFoamTexture, makeSkinTextures, makeSpriteTexture } from './textures'
 import { ramp } from '../film/curve'
@@ -35,6 +36,15 @@ export interface StageTelemetry {
   waveBands: number
   wallAmp: number
   simSeconds: number
+  /** GPU ocean, when this machine has WebGPU */
+  sim: {
+    grid: number
+    size: number
+    updates: number
+    substeps: number
+    foam: number
+    crest: number
+  } | null
 }
 
 export class Stage {
@@ -57,6 +67,11 @@ export class Stage {
   private readonly sunDir = new THREE.Vector3(1, 0.045, -0.16).normalize()
   private readonly sunColor = new THREE.Color(1.0, 0.84, 0.62)
   private readonly eyeWorld = new THREE.Vector3()
+  private sim: OceanField | null = null
+  private simHarvesting = false
+  private simTick = 0
+  private disposed = false
+  private readonly simLastWhaleY = { y: Number.NaN }
   private readonly lookTarget = new THREE.Vector3()
   private fog: THREE.FogExp2
   private readonly baseAmp: number[]
@@ -148,6 +163,16 @@ export class Stage {
     this.grade = new Grade(this.renderer, this.scene, this.camera, 1280, 720)
     this.resize()
 
+    // The GPU ocean comes up asynchronously; until it does (and forever on
+    // machines without WebGPU) the analytic wave carries the shot.
+    if (typeof location === 'undefined' || new URLSearchParams(location.search).get('sim') !== '0')
+      void OceanField.create(this.renderer).then((sim) => {
+        if (!sim || this.disposed) return
+        this.sim = sim
+        this.water.setSim(sim)
+        console.info(`[ocean] WebGPU field up: ${sim.stats.grid}² over ${sim.stats.size} m`)
+      })
+
     Object.assign(this.debug, {
       water: this.water,
       sky: this.sky,
@@ -157,6 +182,7 @@ export class Stage {
       grade: this.grade,
       sun: this.sun,
       whale: this.whale,
+      getSim: () => this.sim,
       setTime: (t: number) => this.seek(t, true),
       render: () => this.render(),
       rawRender: () => {
@@ -268,7 +294,7 @@ export class Stage {
 
     // keep the lens out of the water until the lip knocks it under
     if (uw < 0.15) {
-      const surface = this.ocean.height(eye.x, eye.z, sim)
+      const surface = this.surfaceHeight(eye.x, eye.z, sim)
       if (eye.y < surface + 0.45) eye.y = surface + 0.45
     }
 
@@ -293,6 +319,9 @@ export class Stage {
       lookDir,
     })
     this.whale.group.updateMatrixWorld(true)
+
+    // ---- GPU ocean -------------------------------------------------------
+    this.stepSim(T, dt, whalePos, sim)
 
     // ---- sea, sky, fog --------------------------------------------------
     const above = 1 - uw
@@ -364,7 +393,7 @@ export class Stage {
         this.spray.emitAeration(-4, -2, 16, Math.min(1.4, nAir / 900))
       }
       // the moment the animal breaks the surface throws a sheet of water
-      const surface = this.ocean.height(whalePos.x, whalePos.z, sim)
+      const surface = this.surfaceHeight(whalePos.x, whalePos.z, sim)
       if (!this.breached && whalePos.y > surface - 1.0 && T > 2.0) {
         this.breached = true
         this.spray.emitImpact(whalePos.x, whalePos.z, 0.75)
@@ -395,6 +424,53 @@ export class Stage {
 
   /** internal handles, used by the debug console and the look-dev probes */
   readonly debug: Record<string, unknown> = {}
+
+  /**
+   * Surface height for probes: the analytic swell everywhere, plus the
+   * simulated field where it exists (inside its patch it *replaces* the
+   * analytic wall, exactly as the vertex shader does).
+   */
+  private surfaceHeight(x: number, z: number, t: number): number {
+    const swell = this.ocean.swellHeight(x, z, t)
+    const simH = this.sim?.heightAt(x, z)
+    if (simH == null) return this.ocean.height(x, z, t)
+    return swell + simH
+  }
+
+  /** advance the GPU ocean and pull one read-back a few times a second */
+  private stepSim(T: number, dt: number, whalePos: THREE.Vector3, sim: number): void {
+    const field = this.sim
+    if (!field) return
+    // the whale's vertical motion is what the sea feels
+    const prevY = this.simLastWhaleY.y
+    const vy = Number.isFinite(prevY) ? (whalePos.y - prevY) / Math.max(dt, 1e-4) : 0
+    this.simLastWhaleY.y = whalePos.y
+    const surface = this.surfaceHeight(whalePos.x, whalePos.z, sim)
+    const near = Math.exp(-Math.pow((whalePos.y - surface) / 4.0, 2))
+    const impulse = Math.max(-9, Math.min(9, -vy)) * 1.6 * near
+
+    field.step(
+      {
+        target: this.ocean.wallAmp,
+        crestX: this.ocean.crestX,
+        crestZ: this.ocean.crestZ,
+        whaleX: whalePos.x,
+        whaleZ: whalePos.z,
+        whaleImpulse: impulse,
+        time: T,
+      },
+      Math.max(dt, 1 / 120),
+      dt > 0.02 ? 2 : 1,
+    )
+
+    this.simTick++
+    if (this.simTick % 2 === 0 && !this.simHarvesting) {
+      this.simHarvesting = true
+      void field.harvest().finally(() => {
+        this.simHarvesting = false
+      })
+    }
+  }
 
   render(): void {
     const t0 = performance.now()
@@ -435,6 +511,16 @@ export class Stage {
       waveBands: this.ocean.waves.length + 1,
       wallAmp: this.ocean.wallAmp,
       simSeconds: TL.simTime(this.filmTime),
+      sim: this.sim
+        ? {
+            grid: this.sim.stats.grid,
+            size: this.sim.stats.size,
+            updates: this.sim.stats.updates,
+            substeps: this.sim.stats.substeps,
+            foam: this.sim.stats.foam,
+            crest: this.sim.stats.crest,
+          }
+        : null,
     }
   }
 
@@ -447,6 +533,9 @@ export class Stage {
   }
 
   dispose(): void {
+    this.disposed = true
+    this.sim?.dispose()
+    this.sim = null
     this.renderer.dispose()
     this.grade.composer.dispose()
   }

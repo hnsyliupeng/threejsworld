@@ -4,9 +4,11 @@ An interactive, real-time reconstruction of **[JimGHTB12/sea-reel](https://githu
 
 The original is an offline HPC pipeline (CUDA FLIP/APIC solver + OptiX path tracer + Python grade, ~83 GB of simulation, 1024 spp per frame). This project rebuilds the *behaviour* and the *look* so it runs in a browser at interactive rates, and mirrors the non-rendering half of it in Rust.
 
-| 0.8 s — the wall stands up | 4.5 s — apex of the breach |
+| 0.8 s — the wall stands up | 4.5 s — apex of the breach (GPU ocean) |
 |---|---|
 | ![wave](docs/frame-0.8s.png) | ![breach](docs/frame-4.5s.png) |
+
+The same instant with the WebGPU field switched off, i.e. the analytic fallback: [docs/frame-4.5s-fallback.png](docs/frame-4.5s-fallback.png).
 
 Both stills are real captures from the app (headless Chromium + SwiftShader, `?q=low`), not mock-ups — see [What is and is not verified](#what-is-and-is-not-verified).
 
@@ -30,6 +32,7 @@ Useful query parameters (handy for stills and look-dev):
 | `?t=4.5` | freeze the film at that time (seconds) |
 | `?q=low\|med\|high` | quality preset (particle budget, pixel ratio, bloom) |
 | `?bake=0` | skip baking the six gallery stills (much faster first paint) |
+| `?sim=0` | force the analytic ocean, even when WebGPU is available |
 
 ---
 
@@ -41,9 +44,42 @@ Everything is driven by one clock, `src/film/timeline.ts`, which is a direct por
 * Camera keys are PCHIP-interpolated eye/target/FOV tracks with a shake envelope; from 8.6 s the camera is handed to the eye position with a gaze PCHIP, exactly as `cam.py` does.
 * Exposure follows the original's curve (`0 → 2.1 @ 7.48 s → 4.9 @ 9.5 s`), scaled down for a real-time renderer.
 
-### The sea (`src/scene/water.ts`, `src/core/ocean.ts`)
+### The ocean: a GPU height field (`src/sim/`)
 
-Seven Gerstner waves plus one authored *hero wall*: a skewed standing crest (`exp(-u²)` with a steeper front face and a long back) that grows to ~12.5 m, throws its lip forward at 7.46 s, and collapses. The same wave table is evaluated on the CPU (`OceanCore`) for spray collisions, camera clearance, framing reports and the Rust mirror, and in the vertex shader for the pixels, so probes and pixels agree by construction.
+The water is simulated, not authored. `src/sim/oceanField.ts` runs a height-field
+ocean on the GPU in **WebGPU compute**, in the spirit of
+[matsuoka-601/WebGPU-Ocean](https://github.com/matsuoka-601/WebGPU-Ocean):
+
+* A 256 × 256 field over a 256 m patch (1 m cells), state `vec4(h, v, foam, wallMask)`
+  in two storage buffers that ping-pong once per substep; one `@compute @workgroup_size(8,8)`
+  dispatch of the linear wave equation per substep.
+* **Shoaling**: the wave speed drops to 26 % where the hero crest stands, so the
+  front piles up and steepens instead of spreading out — the cheap stand-in for a
+  FLIP solve's wave face.
+* **Wave maker**: a narrow servo band follows the film's `wallAmp` track and damps
+  its own velocity, so the modelled crest converges to the authored envelope
+  (probe: 12.6 m against a 12.5 m target) instead of ringing.
+* **The whale displaces water**: its vertical speed near the surface is injected as
+  a radial impulse each step, so the breach leaves a real wake.
+* **Whitewater** is born where the field folds or moves fast, gated to the top of the
+  crest, then spreads and decays — the foam channel drives the shader's foam mask.
+* Wind noise keeps the surface alive between beats; the grid also feeds the CPU
+  probes (`surfaceAt`), so the lens clearance follows the simulated crest.
+
+Crossing back to the renderer: the film is drawn with three.js's WebGL renderer, and
+a WebGL2 context cannot read a WebGPU texture, so the field is copied into a staging
+buffer and `mapAsync`'d a few times a second; the numbers become (a) a 256² float
+texture the water shader samples, and (b) a grid the director probes. The cost is a
+512 KB round trip every other frame, measured — not a per-frame stall.
+
+If the browser has no WebGPU adapter, `?sim=0` is set, or the create call throws,
+`uSimOn` stays 0 and the water falls back to the analytic Gerstner + hero wall that
+this project started with. The HUD reports which ocean is actually running
+(`core: webgpu 512²` vs `ts`), and the page never depends on the compute path.
+
+### The sea shading (`src/scene/water.ts`, `src/core/ocean.ts`)
+
+Seven Gerstner waves carry the far field and (in fallback mode) a skewed standing crest (`exp(-u²)`, steeper front face, long back) that grows to ~12.5 m, throws its lip forward at 7.46 s and collapses. With the GPU ocean on, the analytic wall stands down inside the simulated patch (`1 - simMask`) and the field supplies both the displacement and the surface normal. The same wave table is evaluated on the CPU (`OceanCore`) for spray collisions, camera clearance, framing reports and the Rust mirror, and in the vertex shader for the pixels, so probes and pixels agree by construction.
 
 Fragment shading: fresnel sky reflection, a low sun with a broken glitter path, *optical* subsurface transmission (`exp(-σ · column)` above the point, so the crest glows and the deep face goes emerald then black), whitewater from the Jacobian fold + crest band + lip, an explicit aerial-perspective haze, and a separate branch for the view from *under* the surface.
 
@@ -90,6 +126,7 @@ To keep the two halves honest, `scripts/gen-golden.mjs` runs the TypeScript core
 | Framing | `npm run framing` — per-beat screen-space report (whale in/out of frame, crest height, sun behind the wave) |
 | Goldens | `npm run core:golden` regenerates the Rust fixture from the TS core |
 | Rust | **not compiled, not run** — no toolchain here |
+| WebGPU ocean | WGSL compiles clean (`compileLog()` empty), pipeline runs on a SwiftShader adapter, probes converge (crest 12.6 m vs 12.5 target), foam field nonzero, read-back lands, both paths render |
 | Rendering | checked in headless Chromium (SwiftShader, ~1 fps): no shader errors, 347 k triangles, the boots, the transport and the gallery all work. Look is **still off** the reference: see below. |
 
 ### Known gaps (honest list)
@@ -118,6 +155,7 @@ src/film/                 timeline.ts (the 9.8 s clock), curve.ts (PCHIP)
 src/scene/                water, sky, whale, fish, particles, post (grade), stage
 src/audio/score.ts        the music/effects score and mixer
 scripts/                  check-glsl, selftest, framing, golden generation, wasm build
+src/sim/                  the WebGPU ocean field (WGSL + driver)
 crates/seareel-core/      the Rust mirror + golden tests
 docs/                     captured stills
 ```
