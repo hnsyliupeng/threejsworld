@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机构拆解图鉴 · 动漫版 🎬 布朗的 507 个机械运动机构</title>
+<meta name="description" content="1868 年 Henry T. Brown 的 507 个机械运动机构，全部做成可转动、可运行、可调参数的 3D 模型，并配中文拆解讲解：零件清单、工作原理、家族通则与动手任务。">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<style>
+  /* ===== 动漫版样式（与标准版相同的类名结构，整表替换） ===== */
+  :root{
+    --ink:#232946; --ink2:#4a4e69;
+    --sky1:#aee7ff; --sky2:#ffe3f0; --card:#ffffff;
+    --pink:#ff5d8f; --orange:#ff9f45; --teal:#12b5a5; --yellow:#ffd166; --purple:#7b61ff;
+    --line:#232946;
+    --serif:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);font-family:var(--sans);line-height:1.65;
+    background:
+      radial-gradient(circle, rgba(35,41,70,.10) 1.6px, transparent 1.7px) 0 0/22px 22px,
+      linear-gradient(180deg, var(--sky1) 0%, #dff6ff 34%, var(--sky2) 78%, #fff7e8 100%);
+    background-attachment:fixed;}
+  a{color:#e6497f}
+  ::selection{background:var(--yellow)}
+  header.top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:4px solid var(--ink)}
+  .top-in{max-width:1240px;margin:auto;display:flex;gap:14px;align-items:center;padding:10px 18px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+  .brand .gear{font-size:34px;line-height:1;display:inline-block;filter:drop-shadow(2px 3px 0 rgba(35,41,70,.25));animation:bounceGear 2.2s ease-in-out infinite}
+  @keyframes bounceGear{0%,100%{transform:rotate(0deg) translateY(0)}50%{transform:rotate(18deg) translateY(-4px)}}
+  .brand b{font-size:22px;font-weight:900;letter-spacing:.02em;color:var(--ink)}
+  .brand b .pink{color:var(--pink)} .brand b .teal{color:var(--teal)}
+  .brand small{display:block;font-size:11px;color:var(--ink2);letter-spacing:.18em;font-weight:700}
+  .ver-badge{display:inline-block;background:var(--pink);color:#fff;font-size:11px;font-weight:900;padding:2px 10px;border:2.5px solid var(--ink);border-radius:20px;transform:rotate(-3deg);box-shadow:2px 2px 0 var(--ink)}
+  nav.main{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;align-items:center}
+  nav.main a{color:var(--ink);text-decoration:none;padding:6px 13px;border-radius:20px;font-size:14px;font-weight:700;border:2.5px solid transparent}
+  nav.main a:hover{background:var(--yellow);border-color:var(--ink);transform:rotate(-1.5deg)}
+  nav.main a.ver-link{background:var(--teal);color:#fff;border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+  nav.main a.ver-link:hover{background:#0d9488}
+  .searchbox{display:flex;align-items:center;gap:6px;background:#fff;border:3px solid var(--ink);border-radius:24px;padding:5px 13px;min-width:210px;box-shadow:3px 3px 0 var(--ink)}
+  .searchbox input{border:0;outline:0;background:transparent;font-size:14px;width:168px;color:var(--ink);font-weight:600}
+  .wrap{max-width:1240px;margin:auto;padding:0 18px 70px}
+  .hero{padding:40px 0 8px;text-align:center;position:relative}
+  .hero .kicker{display:inline-block;background:#fff;border:3px solid var(--ink);border-radius:22px;padding:5px 18px;letter-spacing:.22em;font-size:12px;color:var(--ink);font-weight:900;box-shadow:4px 4px 0 var(--ink);transform:rotate(-1deg)}
+  .hero h1{font-size:clamp(36px,6vw,62px);margin:16px 0 6px;line-height:1.16;font-weight:900;letter-spacing:.01em;
+    background:linear-gradient(92deg,#12b5a5 0%,#3a86ff 34%,#7b61ff 58%,#ff5d8f 82%,#ff9f45 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(3px 4px 0 rgba(35,41,70,.9))}
+  .hero p.lede{max-width:780px;margin:10px auto;color:var(--ink);font-size:16.5px;font-weight:600;background:rgba(255,255,255,.72);border-radius:16px;padding:10px 18px;border:2.5px dashed var(--ink)}
+  .hero .mascot-row{display:flex;justify-content:center;gap:10px;font-size:34px;margin-top:10px}
+  .hero .mascot-row span{display:inline-block;animation:wobble 2s ease-in-out infinite}
+  .hero .mascot-row span:nth-child(2){animation-delay:.25s}.hero .mascot-row span:nth-child(3){animation-delay:.5s}
+  .hero .mascot-row span:nth-child(4){animation-delay:.75s}.hero .mascot-row span:nth-child(5){animation-delay:1s}
+  @keyframes wobble{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(5deg)}}
+  .stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:20px 0 6px}
+  .stat{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 22px;min-width:136px;box-shadow:5px 5px 0 var(--ink)}
+  .stat:nth-child(odd){transform:rotate(-1.6deg)} .stat:nth-child(even){transform:rotate(1.4deg)}
+  .stat b{font-size:28px;display:block;font-weight:900}
+  .stat:nth-child(1) b{color:var(--pink)} .stat:nth-child(2) b{color:var(--purple)}
+  .stat:nth-child(3) b{color:#0d9488} .stat:nth-child(4) b{color:#e6497f}
+  .stat span{font-size:12px;color:var(--ink2);letter-spacing:.12em;font-weight:700}
+  .hero .cta{display:flex;gap:12px;justify-content:center;margin:18px 0 4px;flex-wrap:wrap}
+  .btn{display:inline-block;background:var(--pink);color:#fff;text-decoration:none;padding:11px 24px;border-radius:28px;font-size:15.5px;font-weight:900;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);cursor:pointer;transition:transform .08s}
+  .btn:hover{transform:translate(-1px,-2px) rotate(-1deg)}
+  .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+  .btn.ghost{background:#fff;color:var(--ink)}
+  .btn.amber{background:var(--orange)}
+  section.block{margin-top:46px;scroll-margin-top:100px}
+  h2.sec{font-size:27px;font-weight:900;margin:0 0 4px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  h2.sec::before{content:"✨";font-size:22px}
+  h2.sec small{font-size:13px;color:var(--ink2);font-weight:700}
+  .sec-rule{border:0;border-top:4px solid var(--ink);margin:4px 0 18px;border-radius:2px}
+  .strip{display:flex;gap:16px;overflow-x:auto;padding:10px 4px 18px;scroll-snap-type:x mandatory}
+  .strip a.feat{scroll-snap-align:start;flex:0 0 232px;text-decoration:none;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:5px 5px 0 var(--ink);transition:transform .12s}
+  .strip a.feat:hover{transform:translateY(-4px) rotate(-1deg)}
+  .feat img{width:100%;height:150px;object-fit:cover;display:block;background:#ffe9f3;border-bottom:3px solid var(--ink)}
+  .feat .fb{padding:10px 13px 13px}
+  .feat .no{display:inline-block;font-size:11px;color:var(--ink);background:var(--yellow);border:2px solid var(--ink);padding:1px 9px;border-radius:12px;font-weight:900}
+  .feat h3{margin:5px 0 4px;font-size:16.5px;font-weight:900}
+  .feat p{margin:0;font-size:12.5px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .famgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .fam{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:16px 18px;box-shadow:5px 5px 0 var(--ink)}
+  .fam:nth-child(3n+2){transform:rotate(.5deg)} .fam:nth-child(3n+3){transform:rotate(-.5deg)}
+  .fam h3{margin:0 0 2px;font-size:19px;font-weight:900}
+  .fam .fc{display:inline-block;font-size:12px;background:#e0f7f4;border:2px solid var(--ink);border-radius:12px;padding:1px 10px;color:#0d9488;font-weight:900}
+  .fam .tag{color:var(--ink2);font-size:13.5px;margin:7px 0;font-weight:600}
+  .fam .fx{background:#fff6d9;border:2.5px dashed var(--ink);border-radius:12px;padding:7px 11px;font-size:12.5px;font-weight:700}
+  .fam button{margin-top:11px;background:var(--orange);border:3px solid var(--ink);color:#fff;border-radius:20px;padding:6px 16px;cursor:pointer;font-size:13.5px;font-weight:900;box-shadow:3px 3px 0 var(--ink)}
+  .fam button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .chips{display:flex;gap:9px;flex-wrap:wrap;margin:8px 0 4px}
+  .chip{border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:20px;padding:6px 15px;font-size:13.5px;font-weight:800;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+  .chip:hover{background:var(--sky1);transform:rotate(-1deg)}
+  .chip.on{background:var(--pink);color:#fff}
+  .count{color:var(--ink);font-size:13.5px;margin:12px 2px;font-weight:800}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(192px,1fr));gap:16px}
+  .card{background:#fff;border:3px solid var(--ink);border-radius:16px;overflow:hidden;text-decoration:none;color:var(--ink);display:block;box-shadow:4px 4px 0 var(--ink);transition:transform .12s}
+  .card:hover{transform:translateY(-4px) rotate(-.8deg);box-shadow:7px 7px 0 var(--ink)}
+  .card .ph{position:relative;background:#ffe9f3;border-bottom:3px solid var(--ink)}
+  .card img{width:100%;height:132px;object-fit:cover;display:block}
+  .card .no{position:absolute;top:8px;left:8px;background:var(--yellow);border:2.5px solid var(--ink);color:var(--ink);font-size:11px;padding:2px 9px;border-radius:12px;font-weight:900}
+  .card .ft{position:absolute;top:8px;right:8px;background:var(--teal);border:2.5px solid var(--ink);color:#fff;font-size:11px;padding:2px 9px;border-radius:12px;font-weight:900}
+  .card .cb{padding:9px 12px 12px}
+  .card h3{margin:0;font-size:15.5px;font-weight:900;line-height:1.4}
+  .card .en{font-size:11.5px;color:var(--ink2);margin-top:2px;font-weight:600}
+  .empty{padding:44px;text-align:center;color:var(--ink2);background:#fff;border:3px dashed var(--ink);border-radius:16px;font-weight:700}
+  .back{display:inline-block;margin:20px 0 4px;text-decoration:none;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:20px;padding:5px 16px;font-size:14px;font-weight:900;box-shadow:3px 3px 0 var(--ink)}
+  .back:hover{background:var(--yellow)}
+  .dhead{border-bottom:4px solid var(--ink);padding-bottom:14px;margin-bottom:20px}
+  .dhead .no{display:inline-block;color:var(--ink);background:var(--yellow);border:2.5px solid var(--ink);border-radius:14px;padding:2px 12px;font-weight:900;letter-spacing:.08em;font-size:13px;transform:rotate(-1deg)}
+  .dhead h1{font-size:clamp(27px,4.4vw,40px);margin:8px 0 2px;font-weight:900;text-shadow:3px 3px 0 #ffd9e8}
+  .dhead .en{color:var(--ink2);font-size:15px;font-weight:600}
+  .dhead .ftag{display:inline-block;background:#e0f7f4;border:2.5px solid var(--ink);border-radius:16px;padding:3px 13px;font-size:12.5px;margin-top:9px;color:var(--ink);font-weight:800}
+  .dcols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+  @media (max-width:960px){.dcols{grid-template-columns:1fr}}
+  .viewer-card{background:#fff;border:3px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:6px 6px 0 var(--ink)}
+  .viewer-bar{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:3px solid var(--ink);font-size:13px;color:var(--ink2);background:#fff3f9;flex-wrap:wrap;font-weight:700}
+  .viewer-bar b{color:var(--ink)}
+  .viewer-bar .sp{flex:1}
+  .viewer-bar a.open3d{text-decoration:none;background:var(--pink);color:#fff;border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:4px 14px;border-radius:16px;font-size:12.5px;font-weight:900}
+  .viewer-frame{width:100%;height:560px;border:0;display:block;background:#eaf7ff}
+  @media (max-width:640px){.viewer-frame{height:430px}}
+  .hint{padding:9px 14px;font-size:12.5px;color:var(--ink2);border-top:3px solid var(--ink);background:#fffdf3;font-weight:600}
+  .panel{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:18px 20px;margin-bottom:18px;box-shadow:5px 5px 0 var(--ink);scroll-margin-top:100px}
+  .panel h2{font-size:19px;font-weight:900;margin:0 0 8px}
+  .panel h2::before{content:"💡 ";font-size:16px}
+  .panel h2 .en{font-size:12px;color:var(--ink2);font-weight:700;margin-left:8px}
+  .panel p{margin:8px 0}
+  .lede-zh{font-size:16.5px;font-weight:800;color:var(--purple)}
+  .parts{list-style:none;margin:0;padding:0}
+  .parts li{display:flex;gap:11px;padding:9px 0;border-bottom:2px dashed #cfd4ee}
+  .parts li:last-child{border-bottom:0}
+  .dot{flex:0 0 17px;width:17px;height:17px;border-radius:50%;margin-top:4px;border:2.5px solid var(--ink)}
+  .parts b{font-size:15px}
+  .parts p{margin:1px 0 0;color:var(--ink2);font-size:13.5px}
+  ol.steps{margin:0;padding-left:22px}
+  ol.steps li{margin:9px 0;font-weight:600}
+  ol.steps li::marker{color:var(--pink);font-weight:900}
+  .kv{display:grid;grid-template-columns:92px 1fr;gap:6px 12px;font-size:14px}
+  .kv dt{color:#e6497f;font-weight:900}
+  .kv dd{margin:0;font-weight:600}
+  .ctrl{display:flex;gap:8px;flex-wrap:wrap}
+  .ctrl span{background:var(--yellow);border:2.5px solid var(--ink);border-radius:16px;padding:4px 14px;font-size:13px;font-weight:800}
+  blockquote.brown{margin:0;background:#fff6d9;border:3px solid var(--ink);border-left:8px solid var(--orange);padding:12px 16px;border-radius:14px;font-size:15px;font-weight:600;box-shadow:4px 4px 0 var(--ink)}
+  details summary{cursor:pointer;color:#0d9488;font-size:13.5px;margin-top:10px;font-weight:900}
+  details .en{color:var(--ink2);font-size:13.5px;margin-top:6px}
+  .note{font-size:13.5px;color:var(--ink2);font-weight:600}
+  .alt{font-size:13.5px;color:var(--ink);background:#eef6ff;border:2.5px dashed var(--purple);border-radius:12px;padding:10px 14px;font-weight:600}
+  .dnav{display:flex;gap:12px;justify-content:space-between;margin-top:22px;flex-wrap:wrap}
+  .dnav a{flex:1;min-width:180px;text-align:center;text-decoration:none;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px;color:var(--ink);font-weight:900;box-shadow:4px 4px 0 var(--ink)}
+  .dnav a:hover{background:var(--yellow)}
+  .dnav small{display:block;color:var(--ink2);font-size:12px;font-weight:800}
+  .about{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:20px 24px;font-size:14.5px;box-shadow:5px 5px 0 var(--ink);font-weight:600}
+  .about li{margin:5px 0}
+  footer{border-top:4px solid var(--ink);margin-top:50px;padding:22px 18px;text-align:center;color:var(--ink);font-size:13px;font-weight:700;background:rgba(255,255,255,.6)}
+  .calc-title{font-size:16.5px;font-weight:900;color:#e6497f;margin-bottom:2px}
+  .panel h3.sub{font-size:16px;font-weight:900;margin:16px 0 6px}
+  .panel h3.sub .en{font-size:12px;color:var(--ink2);font-weight:700;margin-left:6px}
+  .params-note{font-size:12px;color:var(--ink2)}
+  .calc-ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px;margin:8px 0}
+  .calc-in label{display:block;font-size:13px;color:var(--ink2);font-weight:800}
+  .calc-in .row{display:flex;align-items:center;gap:8px}
+  .calc-in input[type=range]{flex:1;accent-color:var(--pink)}
+  .calc-in .val{font-variant-numeric:tabular-nums;font-weight:900;font-size:13.5px;min-width:76px;text-align:right}
+  .calc-outs{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .calc-out{background:#ffe9f3;border:3px solid var(--ink);border-radius:12px;padding:8px 14px;box-shadow:3px 3px 0 var(--ink)}
+  .calc-out small{display:block;font-size:11.5px;color:var(--ink2);font-weight:800}
+  .calc-out b{font-size:16px;font-variant-numeric:tabular-nums}
+  .curve-box{background:#eef6ff;border:3px solid var(--ink);border-radius:12px;padding:8px 6px 2px;box-shadow:3px 3px 0 var(--ink)}
+  .curve-box svg{width:100%;height:auto;display:block}
+  ul.checks{margin:4px 0;padding-left:20px;font-size:14px;font-weight:600}
+  ul.checks li{margin:4px 0}
+  .measured-box{background:#e6fbf3;border:3px solid var(--ink);border-left:9px solid var(--teal);border-radius:14px;padding:11px 15px;font-size:14px;margin:10px 0;font-weight:700;box-shadow:4px 4px 0 var(--ink)}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#/">
+      <span class="gear" aria-hidden="true">⚙️</span>
+      <span><b>机构<span class="pink">拆解</span><span class="teal">图鉴</span></b> <span class="ver-badge">动漫版</span><small>507 MECHANICAL MOVEMENTS · ANIME EDITION</small></span>
+    </a>
+    <form class="searchbox" id="searchForm" role="search">
+      <span aria-hidden="true">🔍</span>
+      <input id="searchInput" type="search" placeholder="搜索：齿轮、泵、53……" aria-label="搜索运动机构">
+    </form>
+    <nav class="main">
+      <a class="ver-link" href="index.html">← 标准版</a>
+      <a href="#/" data-nav="catalog">全部机构</a>
+      <a href="#families" data-nav="families">家族导读</a>
+      <a href="#featured" data-nav="featured">代表机构</a>
+      <a href="#about" data-nav="about">关于与出处</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 首页视图 -->
+  <div id="homeView">
+    <div class="hero">
+      <div class="kicker">🎬 ANIME EDITION · 动漫版 · H. T. BROWN 1868</div>
+      <h1>看机器是怎么动的</h1>
+      <p class="lede">1868 年，亨利·T·布朗画下 507 个机构。静态的图看不出运动——在这里每一个机构都是<strong>真的会动的 3D 模型</strong>：拖动旋转、缩放察看、拨动控件改变它的工作方式，并逐件拆解说明它由什么组成、如何传递运动。</p>
+      <div class="mascot-row" aria-hidden="true"><span>⚙️</span><span>🔩</span><span>🎈</span><span>⭐</span><span>🚀</span></div>
+      <div class="stats">
+        <div class="stat"><b id="statTotal">507</b><span>机构全集</span></div>
+        <div class="stat"><b id="statFam">14</b><span>家族分类</span></div>
+        <div class="stat"><b id="statParts">0</b><span>带计算推导</span></div>
+        <div class="stat"><b>3D</b><span>全部可动模型</span></div>
+      </div>
+      <div class="cta">
+        <a class="btn amber" href="javascript:void(0)" id="randomBtn">🎲 随机拆解一个机构</a>
+        <a class="btn ghost" href="#catalog">浏览全部 507 个 ↓</a>
+      </div>
+    </div>
+
+    <section class="block" id="featured">
+      <h2 class="sec">代表机构 <small>先从这 12 个“明星机构”建立直觉，再去图鉴里自由探索</small></h2>
+      <hr class="sec-rule">
+      <div class="strip" id="featuredStrip"></div>
+    </section>
+
+    <section class="block" id="families">
+      <h2 class="sec">家族导读 <small>14 个家族的共性规律：原理、公式、观察任务与应用</small></h2>
+      <hr class="sec-rule">
+      <div class="famgrid" id="familyGrid"></div>
+    </section>
+
+    <section class="block" id="catalog">
+      <h2 class="sec">全部机构图鉴 <small>点开任意一张，拆解零件并启动它的 3D 模型</small></h2>
+      <hr class="sec-rule">
+      <div class="chips" id="chips"></div>
+      <div class="count" id="resultCount"></div>
+      <div class="grid" id="cardGrid"></div>
+      <div class="empty hidden" id="emptyBox">没有找到匹配的机构。换个词试试，或去家族导读里看看。</div>
+    </section>
+
+    <section class="block" id="about">
+      <h2 class="sec">关于与出处 <small>资源来源、授权与本站新增内容</small></h2>
+      <hr class="sec-rule">
+      <div class="about">
+        <p><strong>这是什么：</strong>本站把 mechanisms.wiki 的全部 507 个 3D 机构模型、缩略图、观看器引擎与中文译文下载到本仓库，并在其上构建了中文“拆解图鉴”应用：按家族检索、逐件零件清单、工作原理步骤、布朗原话（中文译文）、家族通则与代表机构深度卡。</p>
+        <ul>
+          <li><strong>机构模型与中文译文</strong>：上游项目 <a href="https://github.com/avsthiago/mechanisms-wiki" target="_blank" rel="noopener">avsthiago/mechanisms-wiki</a>（MIT 许可证，见仓库 <code>LICENSE</code>），其 3D 渲染基于 three.js（MIT）。本站为其观看器做了仅一处适配（<code>/v/</code> 路径归一，见 <code>engine/engine.js</code> 注释），模型运动学逻辑未改动。</li>
+          <li><strong>布朗原文</strong>：Henry T. Brown《Five Hundred and Seven Mechanical Movements》（1868）已进入公有领域。</li>
+          <li><strong>本站原创内容</strong>：本页面的检索/图鉴界面、14 篇家族导读、12 张代表机构深度卡，以及把零件、步骤、控件合并为统一中文拆解数据的构建管线（<code>scripts/build-data.mjs</code>）。</li>
+          <li><strong>完整资源清单</strong>：见 <a href="RESOURCE-MANIFEST.md">RESOURCE-MANIFEST.md</a>（含未纳入的 og 预览图、原书扫描件等大型资源的上游地址与获取方式）。</li>
+          <li><strong>本地运行</strong>：<code>python3 serve.py 8000</code> 后打开首页；直接双击打开 <code>index.html</code> 也可浏览图鉴与拆解文字，但内嵌 3D 需要 HTTP 服务器。</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <!-- 详情视图 -->
+  <div id="detailView" class="hidden">
+    <a class="back" href="#/">← 返回图鉴</a>
+    <div class="dhead">
+      <div class="no" id="dNo"></div>
+      <h1 id="dTitle"></h1>
+      <div class="en" id="dTitleEn"></div>
+      <span class="ftag" id="dFamily"></span>
+    </div>
+    <div class="dcols">
+      <div>
+        <div class="viewer-card">
+          <div class="viewer-bar">
+            <b>3D 模型 · 真的会动</b><span>运动来自运动学计算，不是关键帧动画</span>
+            <span class="sp"></span>
+            <a class="open3d" id="dOpen3d" href="#" target="_blank" rel="noopener">全屏打开 ↗</a>
+          </div>
+          <iframe class="viewer-frame" id="dFrame" title="机构 3D 模型" loading="lazy"></iframe>
+          <div class="hint">🖱️ 拖拽旋转 · 滚轮缩放 · 在模型里点零件可看说明 · 用模型自带滑杆/开关改变工作方式。若这里空白，请点右上“全屏打开”。</div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <h2>它长什么样 <span class="en">无障碍文字描述</span></h2>
+          <div class="alt" id="dAlt"></div>
+        </div>
+        <div class="panel">
+          <h2>布朗原话 <span class="en">Brown, 1868 · 中文译文</span></h2>
+          <blockquote class="brown" id="dTextZh"></blockquote>
+          <details id="dOrigWrap">
+            <summary>查看英文原文</summary>
+            <div class="en" id="dTextEn" lang="en"></div>
+          </details>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h2>一句话原理</h2>
+          <p class="lede-zh" id="dLede"></p>
+        </div>
+        <div class="panel" id="dPartsPanel">
+          <h2>拆解 · 零件清单 <span class="en">点模型中的零件可对应查看</span></h2>
+          <ul class="parts" id="dParts"></ul>
+        </div>
+        <div class="panel">
+          <h2>工作原理 <span class="en">一步一步看运动怎么传</span></h2>
+          <ol class="steps" id="dHow"></ol>
+        </div>
+        <div class="panel" id="dCalcPanel">
+          <h2>计算推导与参数分析 <span class="en">公式从哪来 · 参数代入 · 动手算一算</span></h2>
+          <div id="dDeriveTitle" class="calc-title"></div>
+          <p id="dDeriveIntro" class="note"></p>
+          <div id="dMeasured" class="measured-box hidden"></div>
+          <ol class="steps" id="dDeriveSteps"></ol>
+          <h3 class="sub">本机构参数表 <span class="en">来自模型与布朗原文（标注来源）</span></h3>
+          <dl class="kv" id="dParams"></dl>
+          <h3 class="sub">交互计算器 <span class="en">拖动滑杆，实时看输出与曲线变化</span></h3>
+          <div id="dCalcBox"></div>
+          <div id="dCalcNote" class="note" style="margin-top:8px"></div>
+          <h3 class="sub">检验方法</h3>
+          <ul class="checks" id="dChecks"></ul>
+          <h3 class="sub">数值算例 <span class="en">用计算器默认值代入公式验算一遍</span></h3>
+          <div id="dExample" class="alt"></div>
+        </div>
+        <div class="panel" id="dCtrlPanel">
+          <h2>动手改一改 <span class="en">模型里的教学控件</span></h2>
+          <div class="ctrl" id="dControls"></div>
+          <p class="note" style="margin-top:10px">在左侧 3D 模型中找到同名控件，逐项试一遍，观察输出如何变化。</p>
+        </div>
+        <div class="panel" id="dFeatPanel">
+          <h2>代表机构深度卡</h2>
+          <dl class="kv" id="dFeat"></dl>
+        </div>
+        <div class="panel">
+          <h2 id="dFamTitle">家族通则</h2>
+          <p id="dFamPrinciple"></p>
+          <dl class="kv">
+            <dt>关键规律</dt><dd id="dFamFormula"></dd>
+            <dt>观察任务</dt><dd id="dFamObserve"></dd>
+            <dt>实际应用</dt><dd id="dFamApply"></dd>
+          </dl>
+        </div>
+        <div class="panel" id="dNotePanel">
+          <h2>建模说明 <span class="en">哪些是复原、哪些是合理推测</span></h2>
+          <p class="note" id="dNote"></p>
+        </div>
+      </div>
+    </div>
+    <nav class="dnav" id="dNav"></nav>
+  </div>
+</main>
+
+<footer>
+  🎬 机构拆解图鉴【动漫版】 · 源自 mechanisms.wiki（MIT）与 Brown《507 Mechanical Movements》（1868，公有领域）· 本站界面与中文导读为原创<br>
+  <span id="footStat"></span>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/families-zh.js"></script>
+<script src="assets/featured-zh.js"></script>
+<script src="assets/calc-zh.js"></script>
+<script src="assets/measured.js"></script>
+<script>
+(function () {
+  "use strict";
+  var DATA = window.MECH_DATA, rows = DATA.rows, byN = {}, i, r;
+  for (i = 0; i < rows.length; i++) { byN[rows[i].n] = rows[i]; }
+  var famZh = DATA.familiesZh || {}, famEn = {};
+  (DATA.familiesEn || []).forEach(function (f) { famEn[f[0]] = f[1]; });
+  function famName(id) { return (famZh[id] && famZh[id][0]) || famEn[id] || id; }
+  function famShort(id) { return (famZh[id] && famZh[id][1]) || famName(id); }
+  var famIds = Object.keys(famZh).length ? Object.keys(famZh) : Object.keys(famEn);
+  var guide = window.FAMILY_GUIDE || {}, featured = window.FEATURED_ZH || {};
+  var pad = function (n) { return ("00" + n).slice(-3); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+
+  var state = { fam: "all", q: "" };
+  var els = {
+    chips: document.getElementById("chips"), grid: document.getElementById("cardGrid"),
+    count: document.getElementById("resultCount"), empty: document.getElementById("emptyBox"),
+    strip: document.getElementById("featuredStrip"), famGrid: document.getElementById("familyGrid"),
+    home: document.getElementById("homeView"), detail: document.getElementById("detailView")
+  };
+
+  /* —— 首页：代表机构 —— */
+  Object.keys(featured).map(Number).sort(function (a, b) { return a - b; }).forEach(function (n) {
+    var m = byN[n]; if (!m) return;
+    var a = document.createElement("a");
+    a.className = "feat"; a.href = "#/m/" + n;
+    a.innerHTML = '<img loading="lazy" alt="" src="thumbs/' + pad(n) + '.webp">' +
+      '<div class="fb"><div class="no">No. ' + n + " · " + esc(famShort(m.family)) + "</div>" +
+      "<h3>" + esc(m.titleZh) + "</h3><p>" + esc(m.ledeZh) + "</p></div>";
+    els.strip.appendChild(a);
+  });
+
+  /* —— 首页：家族导读 —— */
+  famIds.forEach(function (id) {
+    var g = guide[id] || {}, cnt = rows.filter(function (x) { return x.family === id; }).length;
+    var d = document.createElement("div"); d.className = "fam";
+    d.innerHTML = "<h3>" + esc(famName(id)) + '</h3><div class="fc">' + cnt + " 个机构 · " + esc(famEn[id] || id) + "</div>" +
+      '<p class="tag">' + esc(g.tagline || "") + "</p>" +
+      (g.formula ? '<div class="fx">📌 ' + esc(g.formula) + "</div>" : "") +
+      '<button type="button">看本家族机构 ↓</button>';
+    d.querySelector("button").addEventListener("click", function () {
+      state.fam = id; renderChips(); renderGrid();
+      document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+    });
+    els.famGrid.appendChild(d);
+  });
+
+  /* —— 图鉴：筛选 chips + 卡片 —— */
+  function renderChips() {
+    els.chips.innerHTML = "";
+    var all = document.createElement("button");
+    all.type = "button"; all.className = "chip" + (state.fam === "all" ? " on" : "");
+    all.textContent = "全部 " + rows.length;
+    all.addEventListener("click", function () { state.fam = "all"; renderChips(); renderGrid(); });
+    els.chips.appendChild(all);
+    famIds.forEach(function (id) {
+      var cnt = rows.filter(function (x) { return x.family === id; }).length;
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip" + (state.fam === id ? " on" : "");
+      b.textContent = famShort(id) + " " + cnt;
+      b.addEventListener("click", function () { state.fam = id; renderChips(); renderGrid(); });
+      els.chips.appendChild(b);
+    });
+  }
+  function matches(m) {
+    if (state.fam !== "all" && m.family !== state.fam) return false;
+    if (!state.q) return true;
+    var q = state.q.toLowerCase();
+    return String(m.n) === q || m.titleZh.toLowerCase().indexOf(q) >= 0 ||
+      m.titleEn.toLowerCase().indexOf(q) >= 0 || (m.ledeZh || "").toLowerCase().indexOf(q) >= 0;
+  }
+  function renderGrid() {
+    var list = rows.filter(matches);
+    els.count.textContent = "共 " + list.length + " 个机构" + (state.q ? "（搜索“" + state.q + "”）" : "") +
+      (state.fam !== "all" ? " · 家族：" + famName(state.fam) : "");
+    els.grid.innerHTML = "";
+    els.empty.classList.toggle("hidden", list.length > 0);
+    var frag = document.createDocumentFragment();
+    list.forEach(function (m) {
+      var a = document.createElement("a");
+      a.className = "card"; a.href = "#/m/" + m.n;
+      a.innerHTML = '<div class="ph"><img loading="lazy" alt="" src="thumbs/' + pad(m.n) + '.webp">' +
+        '<span class="no">No. ' + m.n + '</span><span class="ft">' + esc(famShort(m.family)) + "</span></div>" +
+        '<div class="cb"><h3>' + esc(m.titleZh) + '</h3><div class="en" lang="en">' + esc(m.titleEn) + "</div></div>";
+      frag.appendChild(a);
+    });
+    els.grid.appendChild(frag);
+  }
+
+  /* —— 顶部搜索 —— */
+  var form = document.getElementById("searchForm"), input = document.getElementById("searchInput");
+  form.addEventListener("submit", function (e) { e.preventDefault(); applyQuery(input.value.trim()); });
+  input.addEventListener("input", function () {
+    if (!els.home.classList.contains("hidden")) { state.q = input.value.trim(); renderGrid(); }
+  });
+  function applyQuery(q) {
+    state.q = q; input.value = q;
+    if (els.home.classList.contains("hidden")) { location.hash = "#/"; }
+    renderChips(); renderGrid();
+    document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+  }
+  document.getElementById("randomBtn").addEventListener("click", function () {
+    location.hash = "#/m/" + rows[Math.floor(Math.random() * rows.length)].n;
+  });
+
+  /* —— 详情页 —— */
+  var d = {
+    no: document.getElementById("dNo"), title: document.getElementById("dTitle"),
+    titleEn: document.getElementById("dTitleEn"), family: document.getElementById("dFamily"),
+    frame: document.getElementById("dFrame"), open: document.getElementById("dOpen3d"),
+    alt: document.getElementById("dAlt"), lede: document.getElementById("dLede"),
+    parts: document.getElementById("dParts"), how: document.getElementById("dHow"),
+    controls: document.getElementById("dControls"), textZh: document.getElementById("dTextZh"),
+    textEn: document.getElementById("dTextEn"), note: document.getElementById("dNote"),
+    famTitle: document.getElementById("dFamTitle"), famP: document.getElementById("dFamPrinciple"),
+    famF: document.getElementById("dFamFormula"), famO: document.getElementById("dFamObserve"),
+    famA: document.getElementById("dFamApply"), nav: document.getElementById("dNav"),
+    featPanel: document.getElementById("dFeatPanel"), feat: document.getElementById("dFeat"),
+    partsPanel: document.getElementById("dPartsPanel"), ctrlPanel: document.getElementById("dCtrlPanel"),
+    notePanel: document.getElementById("dNotePanel"), origWrap: document.getElementById("dOrigWrap")
+  };
+  var current = 0;
+  function showDetail(n) {
+    var m = byN[n]; if (!m) { showHome(); return; }
+    current = n;
+    document.title = "No. " + n + " " + m.titleZh + " · 机构拆解图鉴【动漫版】";
+    d.no.textContent = "No. " + n + " · " + famName(m.family);
+    d.title.textContent = m.titleZh;
+    d.titleEn.textContent = m.titleEn;
+    d.family.textContent = "家族：" + famName(m.family) + "（" + (famEn[m.family] || m.family) + "） · 编号为布朗原书图号，非页码";
+    d.frame.src = "v/zh/brown/" + n;
+    d.open.href = "v/zh/brown/" + n;
+    d.alt.textContent = m.altZh || "（暂无文字描述）";
+    d.lede.textContent = m.ledeZh || "（暂无一句话原理）";
+    d.parts.innerHTML = "";
+    (m.parts || []).forEach(function (p) {
+      var li = document.createElement("li");
+      li.innerHTML = '<span class="dot" style="background:' + esc(p.color) + '"></span><div><b>' + esc(p.nameZh) + "</b><p>" + esc(p.noteZh) + "</p></div>";
+      d.parts.appendChild(li);
+    });
+    d.partsPanel.classList.toggle("hidden", !(m.parts && m.parts.length));
+    d.how.innerHTML = "";
+    (m.howZh || []).forEach(function (s) { var li = document.createElement("li"); li.textContent = s; d.how.appendChild(li); });
+    renderCalc(m);
+    d.controls.innerHTML = "";
+    (m.controls || []).forEach(function (c) { var s = document.createElement("span"); s.textContent = c.labelZh; d.controls.appendChild(s); });
+    d.ctrlPanel.classList.toggle("hidden", !(m.controls && m.controls.length));
+    d.textZh.textContent = m.textZh || "（布朗原书此条无文字说明，仅有图）";
+    d.textEn.textContent = m.textEn || "";
+    d.origWrap.classList.toggle("hidden", !m.textEn);
+    d.note.textContent = m.noteZh || "（暂无建模说明）";
+    d.notePanel.classList.toggle("hidden", !m.noteZh);
+    var g = guide[m.family] || {};
+    d.famTitle.textContent = "家族通则 · " + famName(m.family);
+    d.famP.textContent = g.principle || "";
+    d.famF.textContent = g.formula || "";
+    d.famO.innerHTML = "";
+    (g.observe || []).forEach(function (s, idx) { if (idx) d.famO.appendChild(document.createElement("br")); d.famO.appendChild(document.createTextNode("· " + s)); });
+    d.famA.textContent = g.apply || "";
+    var f = featured[n];
+    if (f) {
+      d.featPanel.classList.remove("hidden");
+      d.feat.innerHTML = "<dt>实际应用</dt><dd>" + esc(f.app) + "</dd><dt>关键规律</dt><dd>" + esc(f.formula) + "</dd><dt>动手任务</dt><dd>" + esc(f.task) + "</dd><dt>易错点</dt><dd>" + esc(f.trap) + "</dd>";
+    } else { d.featPanel.classList.add("hidden"); }
+    var prev = byN[n - 1], next = byN[n + 1];
+    d.nav.innerHTML =
+      (prev ? '<a href="#/m/' + prev.n + '"><small>← 上一个 No.' + prev.n + "</small>" + esc(prev.titleZh) + "</a>" : "<span></span>") +
+      '<a href="javascript:void(0)" id="dRand"><small>🎲 随便看看</small>随机机构</a>' +
+      (next ? '<a href="#/m/' + next.n + '"><small>下一个 No.' + next.n + " →</small>" + esc(next.titleZh) + "</a>" : "<span></span>");
+    document.getElementById("dRand").addEventListener("click", function () {
+      location.hash = "#/m/" + rows[Math.floor(Math.random() * rows.length)].n;
+    });
+    els.home.classList.add("hidden"); els.detail.classList.remove("hidden");
+    window.scrollTo({ top: 0 });
+  }
+  function showHome() {
+    document.title = "机构拆解图鉴【动漫版】· 布朗的 507 个机械运动机构";
+    els.detail.classList.add("hidden"); els.home.classList.remove("hidden");
+    d.frame.src = "about:blank";
+  }
+  /* —— 计算推导面板：推导步骤 + 参数表 + 交互计算器 + SVG 曲线 —— */
+  var CALC = window.FAMILY_CALC || {};
+  function fmtN(v) {
+    if (!isFinite(v)) return "—";
+    var a = Math.abs(v);
+    if (a >= 10000) return Math.round(v).toLocaleString("en-US");
+    if (a >= 100) return v.toFixed(0);
+    if (a >= 10) return v.toFixed(1);
+    return v.toFixed(2);
+  }
+  function drawCurve(curve, vals, box) {
+    var N = 72, i, pts = [], minY = Infinity, maxY = -Infinity;
+    for (i = 0; i <= N; i++) {
+      var x = curve.xr[0] + (curve.xr[1] - curve.xr[0]) * i / N;
+      var y = curve.fy(x, vals);
+      if (!isFinite(y)) continue;
+      pts.push([x, y]); if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+    if (!pts.length) { box.innerHTML = ""; return; }
+    if (maxY === minY) { maxY += 1; minY -= 1; }
+    var padY = (maxY - minY) * 0.08; maxY += padY; minY -= padY;
+    var W = 640, H = 232, L = 58, R = 16, T = 16, B = 40;
+    function sx(x) { return L + (x - curve.xr[0]) / (curve.xr[1] - curve.xr[0]) * (W - L - R); }
+    function sy(y) { return T + (maxY - y) / (maxY - minY) * (H - T - B); }
+    var d = "";
+    pts.forEach(function (p, idx) {
+      if (curve.stepCurve && idx > 0) { d += "H" + sx(p[0]).toFixed(1) + "V" + sy(p[1]).toFixed(1); }
+      else { d += (idx === 0 ? "M" : "L") + sx(p[0]).toFixed(1) + "," + sy(p[1]).toFixed(1); }
+    });
+    var y0 = (0 >= minY && 0 <= maxY) ? sy(0) : sy(minY);
+    box.innerHTML =
+      '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="参数曲线">' +
+      '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="#b7a581" stroke-width="1.5"/>' +
+      '<line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (H - B) + '" stroke="#b7a581" stroke-width="1.5"/>' +
+      '<line x1="' + L + '" y1="' + y0.toFixed(1) + '" x2="' + (W - R) + '" y2="' + y0.toFixed(1) + '" stroke="#e3d7bd" stroke-width="1" stroke-dasharray="3 4"/>' +
+      '<path d="' + d + '" fill="none" stroke="#c2611d" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<text x="' + L + '" y="' + (H - B + 18) + '" font-size="12" fill="#43536a">' + esc(fmtN(curve.xr[0])) + "</text>" +
+      '<text x="' + (W - R) + '" y="' + (H - B + 18) + '" font-size="12" fill="#43536a" text-anchor="end">' + esc(fmtN(curve.xr[1])) + "</text>" +
+      '<text x="' + (W - R) + '" y="' + (H - 4) + '" font-size="12.5" fill="#43536a" text-anchor="end">' + esc(curve.xLabel) + "</text>" +
+      '<text x="' + L + '" y="' + (T - 4) + '" font-size="12" fill="#43536a">' + esc(fmtN((maxY - padY))) + "</text>" +
+      '<text x="' + L + '" y="' + (H - B - 6) + '" font-size="12" fill="#43536a">' + esc(fmtN((minY + padY))) + "</text>" +
+      '<text x="4" y="' + (T + 4) + '" font-size="12.5" fill="#43536a">' + esc(curve.yLabel) + "</text></svg>";
+  }
+  function renderCalc(m) {
+    var panel = document.getElementById("dCalcPanel"), fc = CALC[m.family];
+    var meas = (window.MEASURED || {})[m.n];
+    if (!fc) { panel.classList.add("hidden"); return; }
+    panel.classList.remove("hidden");
+    document.getElementById("dDeriveTitle").textContent = fc.deriveTitle;
+    document.getElementById("dDeriveIntro").textContent =
+      "「" + m.titleZh + "」属于" + famName(m.family) + "家族（共 " + m.parts.length + " 个主要零件）。下面是本家族所有机构共用的推导路径；把本机构参数（参数表）代入，即得本机构的数值结论。拖动下方计算器验证数量级：";
+    var stepsEl = document.getElementById("dDeriveSteps");
+    stepsEl.innerHTML = "";
+    fc.steps.forEach(function (s) { var li = document.createElement("li"); li.textContent = s; stepsEl.appendChild(li); });
+    var rows = [];
+    (m.controls || []).forEach(function (c) {
+      if (c.options && c.options.length) {
+        rows.push(["模型控件", "<b>" + esc(c.labelZh) + "</b>：" + c.options.map(function (o) {
+          return esc(o.labelZh) + (c.value === o.v ? "（默认）" : "");
+        }).join(" / ")]);
+      }
+    });
+    if (m.modelTeeth && m.modelTeeth.length) {
+      rows.push(["齿数参数", m.modelTeeth.join("、") + " 齿 <span class='params-note'>（取自模型源码 teeth 参数）</span>"]);
+    }
+    rows.push(["零件清单", m.parts.length + " 个零件（见上方拆解面板，颜色与模型对应）"]);
+    if (m.srcParams && m.srcParams.length) {
+      rows.push(["源码命名参数", m.srcParams.slice(0, 8).map(function (q) { return esc(q.name) + "=" + q.v; }).join("、") +
+        ' <span class="params-note">（取自模型源码字面量，单位为模型内部单位）</span>']);
+    }
+    if (meas && meas.rows && meas.rows.length) {
+      rows.push(["实测读数", meas.rows.slice(0, 4).map(function (r) {
+        var range = (r[2] !== r[3] && r[1] !== null && r[2] !== null) ? "（范围 " + r[2] + "–" + r[3] + "）" : "";
+        return esc(r[0]) + "：" + (r[1] === null ? "—" : r[1] + esc(r[4] || "")) + range;
+      }).join("；") + ' <span class="params-note">（浏览器实测，默认档位）</span>']);
+    }
+    if (m.textNums && m.textNums.length) {
+      rows.push(["原文数字线索", m.textNums.slice(0, 4).map(function (t) { return "…" + esc(t.ctx) + "…" }).join("；") +
+        ' <span class="params-note">（布朗英文原文片段，可能含图号引用，仅供核对）</span>']);
+    }
+    document.getElementById("dParams").innerHTML = rows.map(function (r) {
+      return "<dt>" + esc(r[0]) + "</dt><dd>" + r[1] + "</dd>";
+    }).join("");
+    var vals = {};
+    fc.inputs.forEach(function (inp) { vals[inp.id] = inp.val; });
+    if (m.family === "gears" && m.modelTeeth && m.modelTeeth.length >= 2) { vals.z1 = m.modelTeeth[0]; vals.z2 = m.modelTeeth[1]; }
+    if (m.family === "gears" && m.modelTeeth && m.modelTeeth.length === 1) { vals.z1 = m.modelTeeth[0]; }
+    if (m.family === "ratchets" && m.modelTeeth && m.modelTeeth.length) { vals.z = m.modelTeeth[0]; }
+    if (meas && meas.ratio && meas.ratio.outV) {
+      var invR = Math.abs(meas.ratio.inV / meas.ratio.outV);
+      if (m.family === "gears" && isFinite(invR)) { vals.z1 = 20; vals.z2 = Math.min(120, Math.max(8, Math.round(20 * invR))); }
+      if (m.family === "belts" && isFinite(invR)) { vals.D1 = 100; vals.D2 = Math.min(400, Math.max(40, Math.round(100 * invR))); }
+    }
+    var box = document.getElementById("dCalcBox");
+    box.innerHTML = '<div class="calc-ins">' + fc.inputs.map(function (inp) {
+      return '<div class="calc-in"><label for="ci-' + inp.id + '">' + esc(inp.label) + '</label><div class="row">' +
+        '<input type="range" id="ci-' + inp.id + '" min="' + inp.min + '" max="' + inp.max + '" step="' + inp.step + '" value="' + vals[inp.id] + '">' +
+        '<span class="val" id="cv-' + inp.id + '"></span></div></div>';
+    }).join("") + '</div><div class="calc-outs" id="dCalcOuts"></div><div class="curve-box" id="dCurveBox"></div>';
+    function dec(step) { var s = String(step); return s.indexOf(".") >= 0 ? s.split(".")[1].length : 0; }
+    function update() {
+      fc.inputs.forEach(function (inp) {
+        var el = document.getElementById("ci-" + inp.id);
+        vals[inp.id] = parseFloat(el.value);
+        document.getElementById("cv-" + inp.id).textContent = vals[inp.id].toFixed(dec(inp.step)) + (inp.unit ? " " + inp.unit : "");
+      });
+      var res = fc.compute(vals);
+      document.getElementById("dCalcOuts").innerHTML = res.outs.map(function (o) {
+        return '<div class="calc-out"><small>' + esc(o[0]) + "</small><b>" + esc(o[1]) + "</b></div>";
+      }).join("");
+      document.getElementById("dCalcNote").textContent = res.note || "";
+      drawCurve(fc.curve, vals, document.getElementById("dCurveBox"));
+    }
+    fc.inputs.forEach(function (inp) {
+      document.getElementById("ci-" + inp.id).addEventListener("input", update);
+    });
+    update();
+    var chk = document.getElementById("dChecks");
+    chk.innerHTML = "";
+    (fc.checks || []).forEach(function (s) { var li = document.createElement("li"); li.textContent = s; chk.appendChild(li); });
+    var mbox = document.getElementById("dMeasured");
+    if (meas && meas.ratio) {
+      var rt = meas.ratio, inv = rt.outIn !== 0 ? Math.abs(rt.inV / rt.outV) : null;
+      mbox.innerHTML = "📐 <b>浏览器实测（默认档位）：</b>" + esc(rt.inLabel) + " <b>" + rt.inV + esc(rt.unit) + "</b> → " +
+        esc(rt.outLabel) + " <b>" + rt.outV + esc(rt.unit) + "</b>，传动比 i（输入/输出）≈ <b>" +
+        (inv === null ? "—" : fmtN(inv)) + "</b>，" + (rt.outIn < 0 ? "方向<span style='color:var(--accent)'>相反</span>" : "方向相同") +
+        "。把此数值代回上面公式即可互验。";
+      mbox.classList.remove("hidden");
+    } else if (meas && meas.rows && meas.rows.length) {
+      mbox.innerHTML = "📐 <b>浏览器实测（默认档位）：</b>" + meas.rows.slice(0, 4).map(function (r) {
+        return esc(r[0]) + " " + (r[1] === null ? "—" : r[1] + esc(r[4] || ""));
+      }).join("；") + "。";
+      mbox.classList.remove("hidden");
+    } else { mbox.classList.add("hidden"); }
+    var ex = (window.FAMILY_EXAMPLE || {})[m.family];
+    document.getElementById("dExample").textContent = ex || "（本家族暂无算例）";
+  }
+  function route() {
+    var m = /^#\/m\/(\d+)$/.exec(location.hash || "");
+    if (m) { showDetail(+m[1]); return; }
+    showHome();
+    var anchor = (location.hash || "").slice(1);
+    if (anchor && document.getElementById(anchor)) {
+      setTimeout(function () { document.getElementById(anchor).scrollIntoView({ behavior: "smooth" }); }, 30);
+    }
+  }
+  document.addEventListener("keydown", function (e) {
+    if (!current || els.detail.classList.contains("hidden")) return;
+    if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.key === "ArrowRight" && byN[current + 1]) location.hash = "#/m/" + (current + 1);
+    if (e.key === "ArrowLeft" && byN[current - 1]) location.hash = "#/m/" + (current - 1);
+  });
+  window.addEventListener("hashchange", route);
+
+  /* —— 初始化 —— */
+  document.getElementById("statTotal").textContent = rows.length;
+  document.getElementById("statFam").textContent = famIds.length;
+  document.getElementById("statParts").textContent = rows.length;
+  document.getElementById("footStat").textContent = "已载入 " + rows.length + " 个机构 · " + famIds.length + " 个家族 · 数据由 scripts/build-data.mjs 从上游数据构建";
+  renderChips(); renderGrid(); route();
+})();
+</script>
+</body>
+</html>
