@@ -44,6 +44,7 @@ git clone --depth 1 https://github.com/avsthiago/mechanisms-wiki.git
 | `assets/data.js` | 由 `scripts/build-data.mjs` 合并生成的 507 条中文拆解数据 |
 | `assets/families-zh.js` | 14 篇家族导读（本站原创撰写） |
 | `assets/featured-zh.js` | 12 张代表机构深度卡（本站原创撰写） |
+| `assets/calc-zh.js` | 14 个家族的公式推导、参数表规则与交互计算器（本站原创撰写） |
 | `scripts/build-data.mjs` | 数据构建管线：`node scripts/build-data.mjs` 可重新生成 `assets/data.js` |
 | `serve.py` | 本地服务器（静态文件 + `/v/` 与深层链接回退到观看器） |
 | `README.md`、`RESOURCE-MANIFEST.md` | 项目说明（中文） |

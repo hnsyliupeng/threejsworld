@@ -53,16 +53,40 @@ for (const m of MOVEMENTS) {
   for (const k of Object.keys(zhParts)) {
     if (!parts.some(p => p.key === k)) parts.push({ key: k, color: '#888', nameZh: zhParts[k].name || k, noteZh: zhParts[k].note || '' });
   }
-  const controls = ((en && en.controls) || []).map(c => ({
-    id: c.id, labelZh: (zh && zh.controls && zh.controls[c.id] && zh.controls[c.id].label) || c.label || c.id,
-  }));
+  const controls = ((en && en.controls) || []).map(c => {
+    const zc = (zh && zh.controls && zh.controls[c.id]) || {};
+    return {
+      id: c.id,
+      labelZh: zc.label || c.label || c.id,
+      labelEn: c.label || '',
+      value: c.value != null ? String(c.value) : '',
+      options: (c.options || []).map(o => ({
+        v: String(o[0]),
+        labelZh: (zc.options && zc.options[String(o[0])]) || String(o[1]),
+        labelEn: String(o[1]),
+      })),
+    };
+  });
+  const readoutsZh = (zh && zh.readouts) || {};
+  // 模型源码里写死的齿数参数（如 P.gear({teeth: 24})）——真实模型参数，标注来源
+  let modelTeeth = [];
+  try {
+    modelTeeth = [...new Set([...readFileSync(`movements/${pad(n)}/movement.js`, 'utf8').matchAll(/teeth\s*:\s*(\d+)/g)].map(x => +x[1]))];
+  } catch (e) { /* 无文件时留空 */ }
+  // Brown 英文原文中出现的数字（可能含图号引用），只作核对线索
+  const textNums = [];
+  for (const mm of (m.text || '').matchAll(/\d+(?:\.\d+)?/g)) {
+    const ctx = (m.text || '').slice(Math.max(0, mm.index - 14), mm.index + mm[0].length + 10).replace(/\s+/g, ' ').trim();
+    if (!textNums.some(t => t.v === mm[0] && t.ctx === ctx)) textNums.push({ v: mm[0], ctx });
+    if (textNums.length >= 8) break;
+  }
   rows.push({
     n, family: m.family,
     titleZh: (zh && zh.title) || m.title,
     titleEn: m.title,
     ledeZh: (zh && zh.lede) || (en && en.lede) || '',
     altZh: (zh && zh.alt) || (en && en.alt) || '',
-    parts, controls,
+    parts, controls, readoutsZh, modelTeeth, textNums,
     howZh: (zh && zh.how) || (en && en.how) || [],
     noteZh: (zh && zh.note) || (en && en.note) || '',
     textZh: (zh && zh.text) || '',

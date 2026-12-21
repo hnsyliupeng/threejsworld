@@ -105,6 +105,7 @@
   @media (max-width:640px){.viewer-frame{height:430px}}
   .hint{padding:8px 14px;font-size:12.5px;color:var(--ink2);border-top:1px solid var(--line)}
   .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+  .panel{scroll-margin-top:96px}
   .panel h2{font-family:var(--serif);font-size:19px;margin:0 0 8px}
   .panel h2 .en{font-family:var(--sans);font-size:12px;color:var(--ink2);font-weight:400;margin-left:8px}
   .panel p{margin:8px 0}
@@ -135,6 +136,23 @@
   .about{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 24px;font-size:14.5px}
   .about li{margin:5px 0}
   footer{border-top:3px double var(--line);margin-top:50px;padding:22px 18px;text-align:center;color:var(--ink2);font-size:13px}
+  .calc-title{font-family:var(--serif);font-size:16.5px;font-weight:700;color:var(--accent);margin-bottom:2px}
+  .panel h3.sub{font-family:var(--serif);font-size:16px;margin:16px 0 6px}
+  .panel h3.sub .en{font-family:var(--sans);font-size:12px;color:var(--ink2);font-weight:400;margin-left:6px}
+  .params-note{font-size:12px;color:var(--ink2)}
+  .calc-ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px;margin:8px 0}
+  .calc-in label{display:block;font-size:13px;color:var(--ink2)}
+  .calc-in .row{display:flex;align-items:center;gap:8px}
+  .calc-in input[type=range]{flex:1;accent-color:var(--accent)}
+  .calc-in .val{font-variant-numeric:tabular-nums;font-weight:700;font-size:13.5px;min-width:76px;text-align:right}
+  .calc-outs{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .calc-out{background:var(--paper2);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+  .calc-out small{display:block;font-size:11.5px;color:var(--ink2)}
+  .calc-out b{font-size:16px;font-variant-numeric:tabular-nums}
+  .curve-box{background:var(--paper);border:1px dashed var(--line);border-radius:10px;padding:8px 6px 2px}
+  .curve-box svg{width:100%;height:auto;display:block}
+  ul.checks{margin:4px 0;padding-left:20px;font-size:14px}
+  ul.checks li{margin:4px 0}
   .hidden{display:none!important}
 </style>
 </head>
@@ -168,7 +186,7 @@
       <div class="stats">
         <div class="stat"><b id="statTotal">507</b><span>机构全集</span></div>
         <div class="stat"><b id="statFam">14</b><span>家族分类</span></div>
-        <div class="stat"><b id="statParts">0</b><span>带中文拆解</span></div>
+        <div class="stat"><b id="statParts">0</b><span>带计算推导</span></div>
         <div class="stat"><b>3D</b><span>全部可动模型</span></div>
       </div>
       <div class="cta">
@@ -260,6 +278,19 @@
           <h2>工作原理 <span class="en">一步一步看运动怎么传</span></h2>
           <ol class="steps" id="dHow"></ol>
         </div>
+        <div class="panel" id="dCalcPanel">
+          <h2>计算推导与参数分析 <span class="en">公式从哪来 · 参数代入 · 动手算一算</span></h2>
+          <div id="dDeriveTitle" class="calc-title"></div>
+          <p id="dDeriveIntro" class="note"></p>
+          <ol class="steps" id="dDeriveSteps"></ol>
+          <h3 class="sub">本机构参数表 <span class="en">来自模型与布朗原文（标注来源）</span></h3>
+          <dl class="kv" id="dParams"></dl>
+          <h3 class="sub">交互计算器 <span class="en">拖动滑杆，实时看输出与曲线变化</span></h3>
+          <div id="dCalcBox"></div>
+          <div id="dCalcNote" class="note" style="margin-top:8px"></div>
+          <h3 class="sub">检验方法</h3>
+          <ul class="checks" id="dChecks"></ul>
+        </div>
         <div class="panel" id="dCtrlPanel">
           <h2>动手改一改 <span class="en">模型里的教学控件</span></h2>
           <div class="ctrl" id="dControls"></div>
@@ -296,6 +327,7 @@
 <script src="assets/data.js"></script>
 <script src="assets/families-zh.js"></script>
 <script src="assets/featured-zh.js"></script>
+<script src="assets/calc-zh.js"></script>
 <script>
 (function () {
   "use strict";
@@ -440,6 +472,7 @@
     d.partsPanel.classList.toggle("hidden", !(m.parts && m.parts.length));
     d.how.innerHTML = "";
     (m.howZh || []).forEach(function (s) { var li = document.createElement("li"); li.textContent = s; d.how.appendChild(li); });
+    renderCalc(m);
     d.controls.innerHTML = "";
     (m.controls || []).forEach(function (c) { var s = document.createElement("span"); s.textContent = c.labelZh; d.controls.appendChild(s); });
     d.ctrlPanel.classList.toggle("hidden", !(m.controls && m.controls.length));
@@ -476,6 +509,111 @@
     els.detail.classList.add("hidden"); els.home.classList.remove("hidden");
     d.frame.src = "about:blank";
   }
+  /* —— 计算推导面板：推导步骤 + 参数表 + 交互计算器 + SVG 曲线 —— */
+  var CALC = window.FAMILY_CALC || {};
+  function fmtN(v) {
+    if (!isFinite(v)) return "—";
+    var a = Math.abs(v);
+    if (a >= 10000) return Math.round(v).toLocaleString("en-US");
+    if (a >= 100) return v.toFixed(0);
+    if (a >= 10) return v.toFixed(1);
+    return v.toFixed(2);
+  }
+  function drawCurve(curve, vals, box) {
+    var N = 72, i, pts = [], minY = Infinity, maxY = -Infinity;
+    for (i = 0; i <= N; i++) {
+      var x = curve.xr[0] + (curve.xr[1] - curve.xr[0]) * i / N;
+      var y = curve.fy(x, vals);
+      if (!isFinite(y)) continue;
+      pts.push([x, y]); if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+    if (!pts.length) { box.innerHTML = ""; return; }
+    if (maxY === minY) { maxY += 1; minY -= 1; }
+    var padY = (maxY - minY) * 0.08; maxY += padY; minY -= padY;
+    var W = 640, H = 232, L = 58, R = 16, T = 16, B = 40;
+    function sx(x) { return L + (x - curve.xr[0]) / (curve.xr[1] - curve.xr[0]) * (W - L - R); }
+    function sy(y) { return T + (maxY - y) / (maxY - minY) * (H - T - B); }
+    var d = "";
+    pts.forEach(function (p, idx) {
+      if (curve.stepCurve && idx > 0) { d += "H" + sx(p[0]).toFixed(1) + "V" + sy(p[1]).toFixed(1); }
+      else { d += (idx === 0 ? "M" : "L") + sx(p[0]).toFixed(1) + "," + sy(p[1]).toFixed(1); }
+    });
+    var y0 = (0 >= minY && 0 <= maxY) ? sy(0) : sy(minY);
+    box.innerHTML =
+      '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="参数曲线">' +
+      '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="#b7a581" stroke-width="1.5"/>' +
+      '<line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (H - B) + '" stroke="#b7a581" stroke-width="1.5"/>' +
+      '<line x1="' + L + '" y1="' + y0.toFixed(1) + '" x2="' + (W - R) + '" y2="' + y0.toFixed(1) + '" stroke="#e3d7bd" stroke-width="1" stroke-dasharray="3 4"/>' +
+      '<path d="' + d + '" fill="none" stroke="#c2611d" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<text x="' + L + '" y="' + (H - B + 18) + '" font-size="12" fill="#43536a">' + esc(fmtN(curve.xr[0])) + "</text>" +
+      '<text x="' + (W - R) + '" y="' + (H - B + 18) + '" font-size="12" fill="#43536a" text-anchor="end">' + esc(fmtN(curve.xr[1])) + "</text>" +
+      '<text x="' + (W - R) + '" y="' + (H - 4) + '" font-size="12.5" fill="#43536a" text-anchor="end">' + esc(curve.xLabel) + "</text>" +
+      '<text x="' + L + '" y="' + (T - 4) + '" font-size="12" fill="#43536a">' + esc(fmtN((maxY - padY))) + "</text>" +
+      '<text x="' + L + '" y="' + (H - B - 6) + '" font-size="12" fill="#43536a">' + esc(fmtN((minY + padY))) + "</text>" +
+      '<text x="4" y="' + (T + 4) + '" font-size="12.5" fill="#43536a">' + esc(curve.yLabel) + "</text></svg>";
+  }
+  function renderCalc(m) {
+    var panel = document.getElementById("dCalcPanel"), fc = CALC[m.family];
+    if (!fc) { panel.classList.add("hidden"); return; }
+    panel.classList.remove("hidden");
+    document.getElementById("dDeriveTitle").textContent = fc.deriveTitle;
+    document.getElementById("dDeriveIntro").textContent =
+      "「" + m.titleZh + "」属于" + famName(m.family) + "家族（共 " + m.parts.length + " 个主要零件）。下面是本家族所有机构共用的推导路径；把本机构参数（参数表）代入，即得本机构的数值结论。拖动下方计算器验证数量级：";
+    var stepsEl = document.getElementById("dDeriveSteps");
+    stepsEl.innerHTML = "";
+    fc.steps.forEach(function (s) { var li = document.createElement("li"); li.textContent = s; stepsEl.appendChild(li); });
+    var rows = [];
+    (m.controls || []).forEach(function (c) {
+      if (c.options && c.options.length) {
+        rows.push(["模型控件", "<b>" + esc(c.labelZh) + "</b>：" + c.options.map(function (o) {
+          return esc(o.labelZh) + (c.value === o.v ? "（默认）" : "");
+        }).join(" / ")]);
+      }
+    });
+    if (m.modelTeeth && m.modelTeeth.length) {
+      rows.push(["齿数参数", m.modelTeeth.join("、") + " 齿 <span class='params-note'>（取自模型源码 teeth 参数）</span>"]);
+    }
+    rows.push(["零件清单", m.parts.length + " 个零件（见上方拆解面板，颜色与模型对应）"]);
+    if (m.textNums && m.textNums.length) {
+      rows.push(["原文数字线索", m.textNums.slice(0, 4).map(function (t) { return "…" + esc(t.ctx) + "…" }).join("；") +
+        ' <span class="params-note">（布朗英文原文片段，可能含图号引用，仅供核对）</span>']);
+    }
+    document.getElementById("dParams").innerHTML = rows.map(function (r) {
+      return "<dt>" + esc(r[0]) + "</dt><dd>" + r[1] + "</dd>";
+    }).join("");
+    var vals = {};
+    fc.inputs.forEach(function (inp) { vals[inp.id] = inp.val; });
+    if (m.family === "gears" && m.modelTeeth && m.modelTeeth.length >= 2) { vals.z1 = m.modelTeeth[0]; vals.z2 = m.modelTeeth[1]; }
+    if (m.family === "gears" && m.modelTeeth && m.modelTeeth.length === 1) { vals.z1 = m.modelTeeth[0]; }
+    if (m.family === "ratchets" && m.modelTeeth && m.modelTeeth.length) { vals.z = m.modelTeeth[0]; }
+    var box = document.getElementById("dCalcBox");
+    box.innerHTML = '<div class="calc-ins">' + fc.inputs.map(function (inp) {
+      return '<div class="calc-in"><label for="ci-' + inp.id + '">' + esc(inp.label) + '</label><div class="row">' +
+        '<input type="range" id="ci-' + inp.id + '" min="' + inp.min + '" max="' + inp.max + '" step="' + inp.step + '" value="' + vals[inp.id] + '">' +
+        '<span class="val" id="cv-' + inp.id + '"></span></div></div>';
+    }).join("") + '</div><div class="calc-outs" id="dCalcOuts"></div><div class="curve-box" id="dCurveBox"></div>';
+    function dec(step) { var s = String(step); return s.indexOf(".") >= 0 ? s.split(".")[1].length : 0; }
+    function update() {
+      fc.inputs.forEach(function (inp) {
+        var el = document.getElementById("ci-" + inp.id);
+        vals[inp.id] = parseFloat(el.value);
+        document.getElementById("cv-" + inp.id).textContent = vals[inp.id].toFixed(dec(inp.step)) + (inp.unit ? " " + inp.unit : "");
+      });
+      var res = fc.compute(vals);
+      document.getElementById("dCalcOuts").innerHTML = res.outs.map(function (o) {
+        return '<div class="calc-out"><small>' + esc(o[0]) + "</small><b>" + esc(o[1]) + "</b></div>";
+      }).join("");
+      document.getElementById("dCalcNote").textContent = res.note || "";
+      drawCurve(fc.curve, vals, document.getElementById("dCurveBox"));
+    }
+    fc.inputs.forEach(function (inp) {
+      document.getElementById("ci-" + inp.id).addEventListener("input", update);
+    });
+    update();
+    var chk = document.getElementById("dChecks");
+    chk.innerHTML = "";
+    (fc.checks || []).forEach(function (s) { var li = document.createElement("li"); li.textContent = s; chk.appendChild(li); });
+  }
   function route() {
     var m = /^#\/m\/(\d+)$/.exec(location.hash || "");
     if (m) { showDetail(+m[1]); return; }
@@ -496,7 +634,7 @@
   /* —— 初始化 —— */
   document.getElementById("statTotal").textContent = rows.length;
   document.getElementById("statFam").textContent = famIds.length;
-  document.getElementById("statParts").textContent = rows.filter(function (x) { return x.parts && x.parts.length; }).length;
+  document.getElementById("statParts").textContent = rows.length;
   document.getElementById("footStat").textContent = "已载入 " + rows.length + " 个机构 · " + famIds.length + " 个家族 · 数据由 scripts/build-data.mjs 从上游数据构建";
   renderChips(); renderGrid(); route();
 })();

@@ -21,8 +21,9 @@ python3 serve.py 8000
 
 - 首页：搜索（中文/英文/编号）、14 个家族筛选、代表机构、家族导读、全部 507 张图鉴卡片。
 - 点开任意机构：左侧是真实 3D 模型（拖拽旋转、滚轮缩放、点零件看说明、用模型内控件改变工作方式），
-  右侧是逐件拆解——一句话原理、零件清单（颜色与模型对应）、工作原理步骤、布朗原话（中英对照）、
-  家族通则（原理/公式/观察任务/应用）；12 个代表机构另有深度卡（应用/规律/动手任务/易错点）。
+  右侧是逐件拆解——一句话原理、零件清单（颜色与模型对应）、工作原理步骤、
+  **计算推导与参数分析**（家族公式推导 + 本机构真实参数表 + 可拖动参数实时计算与曲线）、
+  布朗原话（中英对照）、家族通则（原理/公式/观察任务/应用）；12 个代表机构另有深度卡。
 - 小提示：也可以直接双击 `index.html` 浏览图鉴与拆解文字，但内嵌 3D 需要上面的 HTTP 服务器。
 
 ## 数据如何构建
@@ -34,14 +35,14 @@ node scripts/build-data.mjs   # 重新生成 assets/data.js
 构建脚本把三份上游数据合并为每机构一条中文拆解记录：英文模型定义
 （`movements/NNN/movement.js`，提供零件与颜色）、中文译文
 （`i18n/zh/movements/NNN.js`，提供中文标题/零件/步骤）与主数据表
-（`data/movements.js`，提供家族与 Brown 原文）。家族导读与代表机构深度卡为本站原创，
-分别位于 `assets/families-zh.js`、`assets/featured-zh.js`。
+（`data/movements.js`，提供家族与 Brown 原文）。家族导读、代表机构深度卡与计算推导库为本站原创，
+分别位于 `assets/families-zh.js`、`assets/featured-zh.js`、`assets/calc-zh.js`。
 
 ## 目录
 
 ```
 index.html                  中文拆解图鉴应用（本站原创）
-assets/                     data.js（构建产物）+ 家族导读 + 代表机构深度卡
+assets/                     data.js（构建产物）+ 家族导读 + 代表机构深度卡 + 计算推导库 calc-zh.js
 movements/NNN/movement.js   507 个机构的 3D 模型（上游，MIT）
 thumbs/NNN.webp             507 张模型截图（上游）
 engine/  vendor/            观看器引擎与 three.js（上游，MIT；engine.js 有一处 /v/ 路径适配，见注释）
