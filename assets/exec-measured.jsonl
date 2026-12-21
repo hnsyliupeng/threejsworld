@@ -1,0 +1,507 @@
+{"n":1,"err":"TypeError: Cannot read properties of undefined (reading 'size')"}
+{"n":2,"err":"TypeError: Cannot read properties of undefined (reading 'size')"}
+{"n":3,"err":"TypeError: Cannot read properties of undefined (reading 'dir')"}
+{"n":4,"err":"TypeError: Cannot read properties of undefined (reading 'belt')"}
+{"n":5,"err":"TypeError: Cannot read properties of undefined (reading 'press')"}
+{"n":6,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":7,"err":"TypeError: Cannot read properties of undefined (reading 'belt')"}
+{"n":8,"err":"TypeError: Cannot read properties of undefined (reading 'step')"}
+{"n":9,"err":"TypeError: Cannot read properties of undefined (reading 'pos')"}
+{"n":10,"err":"TypeError: Cannot read properties of undefined (reading 'pos')"}
+{"n":11,"err":"TypeError: Cannot read properties of undefined (reading 'dir')"}
+{"n":12,"readouts":[{"id":"r","label":"Rope pulled","last":null,"unit":"NaN cm","raw":"NaN cm"},{"id":"l","label":"Weight raised","last":null,"unit":"NaN cm","raw":"NaN cm"}]}
+{"n":13,"readouts":[{"id":"r","label":"Rope pulled","last":null,"unit":"NaN cm","raw":"NaN cm"},{"id":"l","label":"Weight raised","last":null,"unit":"NaN cm","raw":"NaN cm"}]}
+{"n":14,"err":"TypeError: Cannot read properties of undefined (reading 'n')"}
+{"n":15,"err":"TypeError: Cannot read properties of undefined (reading 'k')"}
+{"n":16,"readouts":[{"id":"r","label":"Rope pulled","last":null,"unit":"NaN cm","raw":"NaN cm"},{"id":"l","label":"Weight raised","last":null,"unit":"NaN cm","raw":"NaN cm"}]}
+{"n":17,"readouts":[{"id":"r","label":"Rope pulled","last":null,"unit":"NaN cm","raw":"NaN cm"},{"id":"l","label":"Weight raised","last":null,"unit":"NaN cm","raw":"NaN cm"},{"id":"m","label":"Middle sank","last":null,"unit":"NaN cm","raw":"NaN cm"}]}
+{"n":18,"readouts":[{"id":"r","label":"Rope pulled","last":null,"unit":"NaN cm","raw":"NaN cm"},{"id":"l","label":"Weight raised","last":null,"unit":"NaN cm","raw":"NaN cm"}]}
+{"n":19,"err":"TypeError: Cannot read properties of undefined (reading 'k')"}
+{"n":20,"err":"TypeError: Cannot read properties of undefined (reading 'k')"}
+{"n":21,"err":"TypeError: Cannot read properties of undefined (reading 'k')"}
+{"n":22,"err":"TypeError: Cannot read properties of undefined (reading 'n')"}
+{"n":23,"err":"TypeError: Cannot read properties of undefined (reading 'lift')"}
+{"n":24,"err":"TypeError: Cannot read properties of undefined (reading 'size')"}
+{"n":25,"err":"TypeError: Cannot read properties of undefined (reading 'pair')"}
+{"n":26,"err":"TypeError: Cannot read properties of undefined (reading 'n')"}
+{"n":27,"readouts":[{"id":"in","label":"Driver","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"out","label":"Wheel","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"d","label":"Roller from centre","last":null,"unit":"NaN cm","raw":"NaN cm"}]}
+{"n":28,"err":"TypeError: Cannot read properties of undefined (reading 'd')"}
+{"n":29,"err":"TypeError: Cannot read properties of undefined (reading 'n')"}
+{"n":30,"err":"TypeError: Cannot read properties of undefined (reading 'shape')"}
+{"n":31,"err":"TypeError: Cannot read properties of undefined (reading 'starts')"}
+{"n":32,"err":"TypeError: Cannot read properties of undefined (reading 'rim')"}
+{"n":33,"err":"TypeError: Cannot read properties of undefined (reading 'shape')"}
+{"n":34,"err":"TypeError: Cannot read properties of undefined (reading 'kind')"}
+{"n":35,"readouts":[{"id":"in","label":"Pinion","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"out","label":"Oval gear","last":0,"unit":"rpm","raw":"0 rpm"}]}
+{"n":36,"err":"TypeError: Cannot read properties of undefined (reading 'strip')"}
+{"n":37,"err":"TypeError: Cannot read properties of undefined (reading 'spiral')"}
+{"n":38,"err":"TypeError: Cannot read properties of undefined (reading 'arms')"}
+{"n":39,"err":"TypeError: Cannot read properties of undefined (reading 'size')"}
+{"n":40,"readouts":[{"id":"in","label":"Driving","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"out","label":"Driven","last":0,"unit":"rpm","raw":"0 rpm"}]}
+{"n":41,"err":"TypeError: Cannot read properties of undefined (reading 'teeth')"}
+{"n":42,"err":"TypeError: Cannot read properties of undefined (reading 'angle')"}
+{"n":43,"readouts":[{"id":"in","label":"Driving","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"out","label":"Driven","last":0,"unit":"rpm","raw":"0 rpm"}]}
+{"n":44,"err":"TypeError: Cannot read properties of undefined (reading 'steps')"}
+{"n":45,"err":"TypeError: Cannot read properties of undefined (reading 'press')"}
+{"n":46,"err":"TypeError: Cannot read properties of undefined (reading 'body')"}
+{"n":47,"err":"TypeError: Cannot read properties of undefined (reading 'clutch')"}
+{"n":48,"err":"TypeError: Cannot read properties of undefined (reading 'clutch')"}
+{"n":49,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":50,"err":"TypeError: Cannot read properties of undefined (reading 'bend')"}
+{"n":51,"err":"TypeError: Cannot read properties of undefined (reading 'bend')"}
+{"n":52,"err":"TypeError: Cannot read properties of undefined (reading 'clutch')"}
+{"n":53,"err":"TypeError: Cannot read properties of undefined (reading 'clutch')"}
+{"n":54,"err":"TypeError: Cannot read properties of undefined (reading 'ring')"}
+{"n":55,"err":"TypeError: Cannot read properties of undefined (reading 'size')"}
+{"n":56,"err":"TypeError: Cannot read properties of undefined (reading 'lever')"}
+{"n":57,"err":"TypeError: Cannot read properties of undefined (reading 'sun')"}
+{"n":58,"err":"TypeError: Cannot read properties of undefined (reading 'band')"}
+{"n":59,"err":"TypeError: Cannot read properties of undefined (reading 'band')"}
+{"n":60,"err":"TypeError: Cannot read properties of undefined (reading 'speed')"}
+{"n":61,"err":"TypeError: Cannot read properties of undefined (reading 'band')"}
+{"n":62,"err":"TypeError: Cannot read properties of undefined (reading 'band')"}
+{"n":63,"err":"TypeError: Cannot read properties of undefined (reading 'pins')"}
+{"n":64,"readouts":[{"id":"wheel","label":"Wheel","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"cam","label":"Cam","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"jumps","label":"Jumps","last":0,"unit":"","raw":"0"}]}
+{"n":65,"err":"TypeError: Cannot read properties of undefined (reading 'n')"}
+{"n":66,"readouts":[{"id":"wheel","label":"Wheel","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"weight","label":"Weight","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"jumps","label":"Jumps","last":0,"unit":"","raw":"0"}]}
+{"n":67,"readouts":[{"id":"wheel","label":"Wheel","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"tumbler","label":"Tumbler","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"jumps","label":"Jumps","last":0,"unit":"","raw":"0"}]}
+{"n":68,"readouts":[{"id":"in","label":"Driving gear","last":null,"unit":"NaN turns","raw":"NaN turns"},{"id":"out","label":"Driven gear","last":0,"unit":"notches","raw":"0 notches"}]}
+{"n":69,"readouts":[{"id":"in","label":"Driving gear","last":null,"unit":"NaN turns","raw":"NaN turns"},{"id":"out","label":"Driven gear","last":0,"unit":"teeth","raw":"0 teeth"}]}
+{"n":70,"err":"TypeError: Cannot read properties of undefined (reading 'n')"}
+{"n":71,"err":"TypeError: Cannot read properties of undefined (reading 'n')"}
+{"n":72,"err":"TypeError: Cannot read properties of undefined (reading 'cams')"}
+{"n":73,"err":"TypeError: Cannot read properties of undefined (reading 'dir')"}
+{"n":74,"err":"TypeError: Cannot read properties of undefined (reading 'k')"}
+{"n":75,"readouts":[{"id":"strokes","label":"Strokes","last":0,"unit":"","raw":"0"},{"id":"teeth","label":"Wheel","last":0,"unit":"teeth","raw":"0 teeth"}]}
+{"n":76,"err":"TypeError: Cannot read properties of undefined (reading 'studs')"}
+{"n":77,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":78,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":79,"err":"TypeError: Cannot read properties of undefined (reading 'stroke')"}
+{"n":80,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":81,"err":"TypeError: Cannot read properties of undefined (reading 'k')"}
+{"n":82,"err":"TypeError: Cannot read properties of undefined (reading 'tread')"}
+{"n":83,"err":"TypeError: Cannot read properties of undefined (reading 'stroke')"}
+{"n":84,"err":"TypeError: Cannot read properties of undefined (reading 'rod')"}
+{"n":85,"err":"TypeError: Cannot read properties of undefined (reading 'n')"}
+{"n":86,"readouts":[{"id":"c","label":"Catch","last":null,"unit":"Waiting","raw":"Waiting"},{"id":"b","label":"Bucket","last":0,"unit":"cm","raw":"0 cm"},{"id":"n","label":"Strokes","last":0,"unit":"","raw":"0"}]}
+{"n":87,"readouts":[{"id":"out","label":"Driven shaft","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"rev","label":"Reversals","last":0,"unit":"","raw":"0"}]}
+{"n":88,"err":"TypeError: Cannot read properties of undefined (reading 'centre')"}
+{"n":89,"err":"TypeError: Cannot read properties of undefined (reading 'e')"}
+{"n":90,"err":"TypeError: Cannot read properties of undefined (reading 'e')"}
+{"n":91,"err":"TypeError: Cannot read properties of undefined (reading '0')"}
+{"n":92,"err":"TypeError: Cannot read properties of undefined (reading 'l')"}
+{"n":93,"err":"TypeError: Cannot read properties of undefined (reading 'r')"}
+{"n":94,"err":"TypeError: Cannot read properties of undefined (reading 'm')"}
+{"n":95,"err":"TypeError: Cannot read properties of undefined (reading 'tilt')"}
+{"n":96,"err":"TypeError: Cannot read properties of undefined (reading 'size')"}
+{"n":97,"err":"TypeError: Cannot read properties of undefined (reading 'size')"}
+{"n":98,"readouts":[{"id":"a","label":"Arm angle","last":null,"unit":"−°","raw":"−1435°"}]}
+{"n":99,"err":"TypeError: Cannot read properties of undefined (reading 'dir')"}
+{"n":100,"err":"TypeError: Cannot read properties of undefined (reading 'r')"}
+{"n":101,"err":"TypeError: Cannot read properties of undefined (reading 'a')"}
+{"n":102,"err":"TypeError: Cannot read properties of undefined (reading 'pitch')"}
+{"n":103,"err":"TypeError: Cannot read properties of undefined (reading 'dir')"}
+{"n":104,"err":"TypeError: Cannot read properties of undefined (reading 'drive')"}
+{"n":105,"err":"TypeError: Cannot read properties of undefined (reading 'pitch')"}
+{"n":106,"err":"TypeError: Cannot read properties of undefined (reading 'stroke')"}
+{"n":107,"err":"TypeError: Cannot read properties of undefined (reading 'stroke')"}
+{"n":108,"err":"TypeError: Cannot read properties of undefined (reading 'turns')"}
+{"n":109,"err":"TypeError: Cannot read properties of undefined (reading 'wheels')"}
+{"n":110,"err":"TypeError: Cannot read properties of undefined (reading 'stroke')"}
+{"n":111,"err":"TypeError: Cannot read properties of undefined (reading 'inner')"}
+{"n":112,"err":"TypeError: Cannot read properties of undefined (reading 'lead')"}
+{"n":113,"err":"TypeError: Cannot read properties of undefined (reading 'size')"}
+{"n":114,"err":"TypeError: Cannot read properties of undefined (reading 'k')"}
+{"n":115,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":116,"err":"TypeError: Cannot read properties of undefined (reading 'stroke')"}
+{"n":117,"readouts":[{"id":"x","label":"Rod travel","last":null,"unit":"NaN mm","raw":"NaN mm"}]}
+{"n":118,"err":"TypeError: Cannot read properties of undefined (reading 'throw')"}
+{"n":119,"err":"TypeError: Cannot read properties of undefined (reading 'dir')"}
+{"n":120,"err":"TypeError: Cannot read properties of undefined (reading 'work')"}
+{"n":121,"err":"TypeError: Cannot read properties of undefined (reading 'dir')"}
+{"n":122,"err":"TypeError: Cannot read properties of undefined (reading 'wr')"}
+{"n":123,"readouts":[{"id":"y","label":"Frame","last":null,"unit":"NaN mm","raw":"NaN mm"},{"id":"who","label":"Pushing","last":null,"unit":"Right","raw":"Right"},{"id":"out","label":"Centre gear","last":null,"unit":"−NaN rpm","raw":"−NaN rpm"}]}
+{"n":124,"err":"TypeError: Cannot read properties of undefined (reading 'wheel')"}
+{"n":125,"readouts":[{"id":"a","label":"Driving gear","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"b","label":"Big gear","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"h","label":"Rod lift","last":0,"unit":"mm","raw":"0 mm"}]}
+{"n":126,"err":"TypeError: Cannot read properties of undefined (reading 'b')"}
+{"n":127,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":128,"readouts":[{"id":"x","label":"Frame","last":0,"unit":"mm","raw":"0 mm"},{"id":"t","label":"Shaft","last":0,"unit":"turns","raw":"0.0 turns"}]}
+{"n":129,"err":"TypeError: Cannot read properties of undefined (reading 'small')"}
+{"n":130,"err":"TypeError: Cannot read properties of undefined (reading 'throw')"}
+{"n":131,"err":"TypeError: Cannot read properties of undefined (reading 'r')"}
+{"n":132,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":133,"err":"TypeError: Cannot read properties of undefined (reading 'pin')"}
+{"n":134,"readouts":[{"id":"t","label":"Drum turned","last":null,"unit":"NaN turns","raw":"NaN turns"},{"id":"r","label":"Rope pulled","last":null,"unit":"NaN cm","raw":"NaN cm"},{"id":"v","label":"Sled speed","last":null,"unit":"−NaN cm/s","raw":"−NaN cm/s"}]}
+{"n":135,"err":"TypeError: Cannot read properties of undefined (reading '0')"}
+{"n":136,"err":"TypeError: Cannot read properties of undefined (reading 'shape')"}
+{"n":137,"err":"TypeError: Cannot read properties of undefined (reading 'a')"}
+{"n":138,"err":"TypeError: Cannot read properties of undefined (reading 'lift')"}
+{"n":139,"err":"TypeError: Cannot read properties of undefined (reading 'dir')"}
+{"n":140,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":141,"err":"TypeError: Cannot read properties of undefined (reading 'size')"}
+{"n":142,"err":"TypeError: Cannot read properties of undefined (reading 'size')"}
+{"n":143,"err":"TypeError: Cannot read properties of undefined (reading 'pin')"}
+{"n":144,"err":"TypeError: Cannot read properties of undefined (reading 'n')"}
+{"n":145,"err":"TypeError: Cannot read properties of undefined (reading 'r')"}
+{"n":146,"err":"TypeError: Cannot read properties of undefined (reading 'g')"}
+{"n":147,"err":"TypeError: Cannot read properties of undefined (reading 'weight')"}
+{"n":148,"err":"TypeError: Cannot read properties of undefined (reading 'pin')"}
+{"n":149,"err":"TypeError: Cannot read properties of undefined (reading 'oval')"}
+{"n":150,"err":"TypeError: Cannot read properties of undefined (reading 'cam')"}
+{"n":151,"err":"TypeError: Cannot read properties of undefined (reading 'dir')"}
+{"n":152,"err":"TypeError: Cannot read properties of undefined (reading 'e')"}
+{"n":153,"readouts":[{"id":"bar","label":"Bar","last":0,"unit":"+ mm","raw":"+0 mm"},{"id":"lev","label":"Lever","last":0,"unit":"+°","raw":"+0°"},{"id":"cnt","label":"Strokes","last":0,"unit":"pushes","raw":"0 pushes"}]}
+{"n":154,"err":"TypeError: Cannot read properties of undefined (reading 'n')"}
+{"n":155,"err":"TypeError: Cannot read properties of undefined (reading 'dir')"}
+{"n":156,"err":"TypeError: Cannot read properties of undefined (reading 'r')"}
+{"n":157,"err":"TypeError: Cannot read properties of undefined (reading 'r')"}
+{"n":158,"err":"TypeError: Cannot read properties of undefined (reading 'r')"}
+{"n":159,"err":"TypeError: Cannot read properties of undefined (reading 'pin')"}
+{"n":160,"err":"TypeError: Cannot read properties of undefined (reading 'wheel')"}
+{"n":161,"err":"TypeError: Cannot read properties of undefined (reading 'load')"}
+{"n":162,"err":"TypeError: Cannot read properties of undefined (reading 'load')"}
+{"n":163,"readouts":[{"id":"ang","label":"Balls out","last":28,"unit":"°","raw":"28°"},{"id":"g","label":"Gate shaft","last":0,"unit":"rpm","raw":"0 rpm"}]}
+{"n":164,"readouts":[{"id":"d","label":"Platen down","last":12.3,"unit":"mm","raw":"12.3 mm"},{"id":"a","label":"Knee","last":153,"unit":"°","raw":"153°"}]}
+{"n":165,"err":"TypeError: Cannot read properties of undefined (reading 'waves')"}
+{"n":166,"err":"TypeError: Cannot read properties of undefined (reading 'w')"}
+{"n":167,"err":"TypeError: Cannot read properties of undefined (reading 'stroke')"}
+{"n":168,"err":"TypeError: Cannot read properties of undefined (reading 'r')"}
+{"n":169,"err":"TypeError: Cannot read properties of undefined (reading 'l')"}
+{"n":170,"err":"TypeError: Cannot read properties of undefined (reading 'spring')"}
+{"n":171,"err":"TypeError: Cannot read properties of undefined (reading 'b')"}
+{"n":172,"err":"TypeError: Cannot read properties of undefined (reading 'd')"}
+{"n":173,"err":"TypeError: Cannot read properties of undefined (reading 'teeth')"}
+{"n":174,"err":"TypeError: Cannot read properties of undefined (reading 't')"}
+{"n":175,"readouts":[{"id":"st","label":"Strokes","last":null,"unit":"NaN strokes","raw":"NaN strokes"},{"id":"cr","label":"Crank","last":null,"unit":"NaN turns","raw":"NaN turns"}]}
+{"n":176,"err":"TypeError: Cannot read properties of undefined (reading 'ring')"}
+{"n":177,"err":"TypeError: Cannot read properties of undefined (reading 'ring')"}
+{"n":178,"err":"TypeError: Cannot read properties of undefined (reading 'e')"}
+{"n":179,"err":"TypeError: Cannot read properties of undefined (reading 'r')"}
+{"n":180,"err":"TypeError: Cannot read properties of undefined (reading 'wood')"}
+{"n":181,"readouts":[{"id":"p","label":"Piston","last":null,"unit":"At bottom","raw":"At bottom"},{"id":"s","label":"Steam in","last":null,"unit":"Below","raw":"Below"}]}
+{"n":182,"readouts":[{"id":"p","label":"Piston","last":null,"unit":"At top","raw":"At top"},{"id":"s","label":"Steam in","last":null,"unit":"Above","raw":"Above"}]}
+{"n":183,"readouts":[{"id":"p","label":"Piston","last":null,"unit":"At bottom","raw":"At bottom"},{"id":"s","label":"Steam in","last":null,"unit":"Below","raw":"Below"}]}
+{"n":184,"readouts":[{"id":"p","label":"Piston","last":null,"unit":"At top","raw":"At top"},{"id":"s","label":"Steam in","last":null,"unit":"Above","raw":"Above"}]}
+{"n":185,"err":"TypeError: Cannot read properties of undefined (reading 'g')"}
+{"n":186,"err":"TypeError: Cannot read properties of undefined (reading 'h')"}
+{"n":187,"err":"TypeError: Cannot read properties of undefined (reading 'h')"}
+{"n":188,"err":"TypeError: Cannot read properties of undefined (reading 'h')"}
+{"n":189,"err":"TypeError: Cannot read properties of undefined (reading 'h')"}
+{"n":190,"err":"TypeError: Cannot read properties of undefined (reading 't')"}
+{"n":191,"err":"TypeError: Cannot read properties of undefined (reading 'k')"}
+{"n":192,"readouts":[{"id":"ang","label":"Wheel angle","last":null,"unit":"NaN°","raw":"NaN°"},{"id":"out","label":"Wheel speed","last":0,"unit":"rpm","raw":"0 rpm"}]}
+{"n":193,"readouts":[{"id":"ang","label":"Wheel angle","last":null,"unit":"NaN°","raw":"NaN°"},{"id":"out","label":"Wheel speed","last":0,"unit":"rpm","raw":"0 rpm"}]}
+{"n":194,"readouts":[{"id":"ang","label":"Wheel angle","last":null,"unit":"NaN°","raw":"NaN°"},{"id":"out","label":"Wheel speed","last":0,"unit":"rpm","raw":"0 rpm"}]}
+{"n":195,"err":"TypeError: Cannot read properties of undefined (reading 'starts')"}
+{"n":196,"readouts":[{"id":"arm","label":"Arm","last":null,"unit":"NaN° up","raw":"NaN° up"},{"id":"wheel","label":"Gear","last":0,"unit":"rpm","raw":"0 rpm"}]}
+{"n":197,"err":"TypeError: Cannot read properties of undefined (reading 'dir')"}
+{"n":198,"err":"TypeError: Cannot read properties of undefined (reading 'dir')"}
+{"n":199,"err":"TypeError: Cannot read properties of undefined (reading 'dir')"}
+{"n":200,"readouts":[{"id":"up","label":"Upper","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"low","label":"Lower","last":0,"unit":"rpm","raw":"0 rpm"}]}
+{"n":201,"err":"TypeError: Cannot read properties of undefined (reading 'shape')"}
+{"n":202,"err":"TypeError: Cannot read properties of undefined (reading 'starts')"}
+{"n":203,"err":"TypeError: Cannot read properties of undefined (reading 'part')"}
+{"n":204,"err":"TypeError: hold.position.copy(...).multiplyScalar is not a function"}
+{"n":205,"readouts":[{"id":"out","label":"Wheel","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"who","label":"Pushing","last":null,"unit":"Neither","raw":"Neither"}]}
+{"n":206,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":207,"err":"TypeError: Cannot read properties of undefined (reading 'starts')"}
+{"n":208,"err":"TypeError: Cannot read properties of undefined (reading 'pos')"}
+{"n":209,"readouts":[{"id":"out","label":"Driven","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"how","label":"Touching","last":null,"unit":"Teeth","raw":"Teeth"}]}
+{"n":210,"err":"TypeError: Cannot read properties of null (reading 'y')"}
+{"n":211,"readouts":[{"id":"out","label":"Small gear","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"n","label":"Turns","last":null,"unit":"NaN turns","raw":"NaN turns"}]}
+{"n":212,"readouts":[{"id":"wound","label":"Wound","last":null,"unit":"NaN turns","raw":"NaN turns"},{"id":"state","label":"Key","last":null,"unit":"Winding","raw":"Winding"}]}
+{"n":213,"readouts":[{"id":"wound","label":"Wound","last":2.9,"unit":"turns","raw":"2.9 turns"},{"id":"state","label":"Key","last":null,"unit":"Winding","raw":"Winding"}]}
+{"n":214,"readouts":[{"id":"wound","label":"Wound","last":null,"unit":"NaN turns","raw":"NaN turns"},{"id":"state","label":"Key","last":null,"unit":"Winding","raw":"Winding"}]}
+{"n":215,"readouts":[{"id":"wound","label":"Wound","last":null,"unit":"NaN turns","raw":"NaN turns"},{"id":"state","label":"Key","last":null,"unit":"Winding","raw":"Winding"}]}
+{"n":216,"err":"TypeError: Cannot read properties of undefined (reading 'teeth')"}
+{"n":217,"readouts":[{"id":"roll","label":"Roller","last":null,"unit":"−°","raw":"−4°"},{"id":"phase","label":"Now","last":null,"unit":"Back","raw":"Back"}]}
+{"n":218,"err":"ReferenceError: document is not defined"}
+{"n":219,"err":"TypeError: Cannot read properties of undefined (reading 'off')"}
+{"n":220,"err":"TypeError: Cannot read properties of undefined (reading 'gap')"}
+{"n":221,"readouts":[{"id":"in","label":"Driving","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"out","label":"Driven","last":null,"unit":"NaN rpm","raw":"NaN rpm"}]}
+{"n":222,"err":"TypeError: Cannot read properties of undefined (reading 'off')"}
+{"n":223,"readouts":[{"id":"in","label":"Driving","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"out","label":"Driven","last":0,"unit":"rpm","raw":"0 rpm"}]}
+{"n":224,"err":"TypeError: Cannot read properties of undefined (reading 'turn')"}
+{"n":225,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":226,"err":"TypeError: Cannot read properties of undefined (reading 'hollow')"}
+{"n":227,"readouts":[{"id":"w","label":"Wheel","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"v","label":"Chain","last":null,"unit":"NaN cm/s","raw":"NaN cm/s"}]}
+{"n":228,"readouts":[{"id":"w","label":"Wheel","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"v","label":"Chain","last":null,"unit":"NaN cm/s","raw":"NaN cm/s"}]}
+{"n":229,"readouts":[{"id":"w","label":"Wheel","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"v","label":"Chain","last":null,"unit":"NaN cm/s","raw":"NaN cm/s"}]}
+{"n":230,"err":"TypeError: Cannot read properties of undefined (reading 'ang')"}
+{"n":231,"err":"TypeError: Cannot read properties of undefined (reading 'gap')"}
+{"n":232,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":233,"err":"TypeError: Cannot read properties of undefined (reading 'use')"}
+{"n":234,"err":"TypeError: Cannot read properties of undefined (reading 'r')"}
+{"n":235,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":236,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":237,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":238,"err":"TypeError: Cannot read properties of undefined (reading 'len')"}
+{"n":239,"err":"TypeError: Cannot read properties of undefined (reading 'use')"}
+{"n":240,"err":"TypeError: Cannot read properties of undefined (reading 'use')"}
+{"n":241,"err":"TypeError: Cannot read properties of undefined (reading 'n')"}
+{"n":242,"err":"TypeError: Cannot read properties of undefined (reading 'pull')"}
+{"n":243,"err":"TypeError: Cannot read properties of undefined (reading 'mid')"}
+{"n":244,"err":"TypeError: Cannot read properties of undefined (reading 'w')"}
+{"n":245,"readouts":[{"id":"d","label":"Tube pushed in","last":null,"unit":"NaN mm","raw":"NaN mm"},{"id":"t","label":"Twist","last":null,"unit":"NaN°","raw":"NaN°"}]}
+{"n":246,"err":"TypeError: Cannot read properties of undefined (reading 'k')"}
+{"n":247,"readouts":[{"id":"st","label":"Stage","last":null,"unit":"Ready","raw":"Ready"},{"id":"f","label":"Foot pushed up","last":0,"unit":"mm","raw":"0 mm"},{"id":"w","label":"Weight","last":null,"unit":"Held","raw":"Held"}]}
+{"n":248,"err":"TypeError: Cannot read properties of undefined (reading 'case')"}
+{"n":249,"err":"TypeError: Cannot read properties of undefined (reading 'amp')"}
+{"n":250,"readouts":[{"id":"s","label":"Shaft","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"w","label":"Wheels","last":0,"unit":"rpm","raw":"0.0 rpm"},{"id":"n","label":"Shaft turns","last":null,"unit":"NaN","raw":"NaN"}]}
+{"n":251,"readouts":[{"id":"n","label":"Blows","last":0,"unit":"","raw":"0"},{"id":"d","label":"Post driven","last":0,"unit":"cm","raw":"0.0 cm"},{"id":"l","label":"Last blow","last":null,"unit":"none yet","raw":"none yet"}]}
+{"n":252,"err":"TypeError: Cannot read properties of undefined (reading 'k')"}
+{"n":253,"err":"TypeError: Cannot read properties of undefined (reading 'run')"}
+{"n":254,"readouts":[{"id":"w","label":"Wheel","last":null,"unit":"","raw":"undefined"},{"id":"w2","label":"Small wheel","last":null,"unit":"","raw":"undefined"},{"id":"v","label":"Chain speed","last":null,"unit":"","raw":"undefined"}]}
+{"n":255,"readouts":[{"id":"w","label":"Wheel","last":null,"unit":"","raw":"undefined"},{"id":"w2","label":"Small wheel","last":null,"unit":"","raw":"undefined"},{"id":"v","label":"Belt speed","last":null,"unit":"","raw":"undefined"}]}
+{"n":256,"readouts":[{"id":"w","label":"Wheel","last":null,"unit":"","raw":"undefined"},{"id":"w2","label":"Small wheel","last":null,"unit":"","raw":"undefined"},{"id":"v","label":"Belt speed","last":null,"unit":"","raw":"undefined"}]}
+{"n":257,"readouts":[{"id":"w","label":"Wheel","last":null,"unit":"","raw":"undefined"},{"id":"w2","label":"Small wheel","last":null,"unit":"","raw":"undefined"},{"id":"v","label":"Belt speed","last":null,"unit":"","raw":"undefined"}]}
+{"n":258,"readouts":[{"id":"w","label":"Wheel","last":null,"unit":"","raw":"undefined"},{"id":"w2","label":"Small wheel","last":null,"unit":"","raw":"undefined"},{"id":"v","label":"Belt speed","last":null,"unit":"","raw":"undefined"}]}
+{"n":259,"readouts":[{"id":"w","label":"Wheel","last":null,"unit":"","raw":"undefined"},{"id":"w2","label":"Small wheel","last":null,"unit":"","raw":"undefined"},{"id":"v","label":"Belt speed","last":null,"unit":"","raw":"undefined"}]}
+{"n":260,"err":"TypeError: Cannot read properties of undefined (reading 'set')"}
+{"n":261,"err":"TypeError: Cannot read properties of undefined (reading 'end')"}
+{"n":262,"err":"TypeError: Cannot read properties of undefined (reading 'e')"}
+{"n":263,"err":"ReferenceError: document is not defined"}
+{"n":264,"err":"TypeError: Cannot read properties of undefined (reading 'n2')"}
+{"n":265,"err":"TypeError: Cannot read properties of undefined (reading 'pos')"}
+{"n":266,"err":"TypeError: Cannot read properties of undefined (reading 'p2')"}
+{"n":267,"err":"TypeError: Cannot read properties of undefined (reading 'dir')"}
+{"n":268,"err":"TypeError: Cannot read properties of undefined (reading 'arm')"}
+{"n":269,"readouts":[{"id":"x","label":"Frame","last":null,"unit":"NaN mm","raw":"NaN mm"},{"id":"a","label":"Gear","last":0,"unit":"°","raw":"0°"}]}
+{"n":270,"err":"TypeError: Cannot read properties of undefined (reading 'shaft')"}
+{"n":271,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":272,"err":"TypeError: Cannot read properties of undefined (reading 'wave')"}
+{"n":273,"err":"TypeError: Cannot read properties of undefined (reading 'shape')"}
+{"n":274,"readouts":[{"id":"out","label":"Balls out","last":68,"unit":"mm","raw":"68 mm"},{"id":"lift","label":"Sleeve up","last":0,"unit":"mm","raw":"0 mm"}]}
+{"n":275,"err":"TypeError: Cannot read properties of undefined (reading 'starts')"}
+{"n":276,"err":"TypeError: Cannot read properties of undefined (reading 'r')"}
+{"n":277,"err":"TypeError: Cannot read properties of undefined (reading 'cock')"}
+{"n":278,"err":"TypeError: Cannot read properties of undefined (reading 'rope')"}
+{"n":279,"err":"TypeError: Cannot read properties of undefined (reading 'r')"}
+{"n":280,"err":"TypeError: Cannot read properties of undefined (reading 'sw')"}
+{"n":281,"readouts":[{"id":"l","label":"Arm swing","last":0,"unit":"°","raw":"0.0°"},{"id":"p","label":"Pin from centre","last":63,"unit":"mm","raw":"63 mm"}]}
+{"n":282,"err":"TypeError: Cannot read properties of undefined (reading 'r')"}
+{"n":283,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":284,"err":"TypeError: Cannot read properties of undefined (reading 'h')"}
+{"n":285,"err":"TypeError: Cannot read properties of undefined (reading 'dir')"}
+{"n":286,"err":"TypeError: Cannot read properties of undefined (reading 'a')"}
+{"n":287,"err":"TypeError: Cannot read properties of undefined (reading 'k')"}
+{"n":288,"err":"TypeError: Cannot read properties of undefined (reading 'len')"}
+{"n":289,"err":"TypeError: Cannot read properties of undefined (reading 'len')"}
+{"n":290,"err":"TypeError: Cannot read properties of undefined (reading 'len')"}
+{"n":291,"err":"TypeError: Cannot read properties of undefined (reading 'spring')"}
+{"n":292,"err":"TypeError: Cannot read properties of undefined (reading 'len')"}
+{"n":293,"err":"TypeError: Cannot read properties of undefined (reading 'spring')"}
+{"n":294,"err":"TypeError: Cannot read properties of undefined (reading 'k')"}
+{"n":295,"err":"ReferenceError: document is not defined"}
+{"n":296,"err":"TypeError: Cannot read properties of undefined (reading 'spring')"}
+{"n":297,"err":"TypeError: Cannot read properties of undefined (reading 'len')"}
+{"n":298,"err":"TypeError: Cannot read properties of undefined (reading 'tau')"}
+{"n":299,"err":"TypeError: Cannot read properties of undefined (reading 'len')"}
+{"n":300,"err":"TypeError: Cannot read properties of undefined (reading 'ib')"}
+{"n":301,"err":"ReferenceError: document is not defined"}
+{"n":302,"err":"TypeError: Cannot read properties of undefined (reading 'rb')"}
+{"n":303,"err":"TypeError: Cannot read properties of undefined (reading 'len')"}
+{"n":304,"err":"TypeError: Cannot read properties of undefined (reading 'len')"}
+{"n":305,"err":"TypeError: Cannot read properties of undefined (reading 'len')"}
+{"n":306,"err":"TypeError: Cannot read properties of undefined (reading 'len')"}
+{"n":307,"err":"TypeError: Cannot read properties of undefined (reading 'len')"}
+{"n":308,"err":"TypeError: Cannot read properties of undefined (reading 'len')"}
+{"n":309,"readouts":[{"id":"beat","label":"Beats","last":null,"unit":"–","raw":"–"},{"id":"swing","label":"Swing","last":null,"unit":"±°","raw":"±0.0°"},{"id":"jump","label":"Step time","last":0,"unit":"s","raw":"0 s"}]}
+{"n":310,"readouts":[{"id":"beat","label":"Beats","last":null,"unit":"–","raw":"–"},{"id":"swing","label":"Swing","last":null,"unit":"±°","raw":"±0.0°"},{"id":"jump","label":"Step time","last":0,"unit":"s","raw":"0 s"}]}
+{"n":311,"readouts":[{"id":"beat","label":"Beats","last":null,"unit":"–","raw":"–"},{"id":"swing","label":"Swing","last":null,"unit":"±°","raw":"±0.0°"},{"id":"jump","label":"Step time","last":0,"unit":"s","raw":"0 s"}]}
+{"n":312,"readouts":[{"id":"beat","label":"Beats","last":null,"unit":"–","raw":"–"},{"id":"swing","label":"Swing","last":null,"unit":"±°","raw":"±0.0°"},{"id":"jump","label":"Step time","last":0,"unit":"s","raw":"0 s"}]}
+{"n":313,"readouts":[{"id":"beat","label":"Beats","last":null,"unit":"–","raw":"–"},{"id":"swing","label":"Swing","last":null,"unit":"±°","raw":"±0°"}]}
+{"n":314,"readouts":[{"id":"beat","label":"Beats","last":null,"unit":"–","raw":"–"},{"id":"swing","label":"Swing","last":null,"unit":"±°","raw":"±0°"}]}
+{"n":315,"readouts":[{"id":"cone","label":"Lean","last":21,"unit":"°","raw":"21°"},{"id":"rise","label":"Bob rises","last":1.7,"unit":"cm","raw":"1.7 cm"}]}
+{"n":316,"err":"TypeError: Cannot read properties of undefined (reading 'temp')"}
+{"n":317,"err":"TypeError: Cannot read properties of undefined (reading 'temp')"}
+{"n":318,"err":"TypeError: Cannot read properties of undefined (reading 'lev')"}
+{"n":319,"err":"TypeError: Cannot read properties of undefined (reading 'temp')"}
+{"n":320,"readouts":[{"id":"g","label":"Going wheel","last":null,"unit":"NaN rpm","raw":"NaN rpm"},{"id":"p","label":"Ratchet pulley","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"h","label":"Big weight","last":null,"unit":"NaN cm","raw":"NaN cm"}]}
+{"n":321,"err":"TypeError: Cannot read properties of undefined (reading 'mode')"}
+{"n":322,"err":"TypeError: Cannot read properties of undefined (reading 'step')"}
+{"n":323,"err":"TypeError: Cannot read properties of undefined (reading 'step')"}
+{"n":324,"err":"TypeError: Cannot read properties of undefined (reading 'step')"}
+{"n":325,"err":"TypeError: Cannot read properties of undefined (reading 'step')"}
+{"n":326,"err":"TypeError: Cannot read properties of undefined (reading 'r')"}
+{"n":327,"err":"TypeError: Cannot read properties of undefined (reading 'r')"}
+{"n":328,"readouts":[{"id":"p","label":"Piston","last":null,"unit":"NaN mm","raw":"NaN mm"},{"id":"l","label":"Rods lean","last":null,"unit":"NaN°","raw":"NaN°"}]}
+{"n":329,"err":"TypeError: Cannot read properties of undefined (reading 'k')"}
+{"n":330,"err":"TypeError: Cannot read properties of undefined (reading 'r')"}
+{"n":331,"err":"TypeError: Cannot read properties of undefined (reading 'r')"}
+{"n":332,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":333,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":334,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":335,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":336,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":337,"err":"TypeError: Cannot read properties of undefined (reading 'amp')"}
+{"n":338,"err":"TypeError: Cannot read properties of undefined (reading 'amp')"}
+{"n":339,"err":"TypeError: Cannot read properties of undefined (reading 'k')"}
+{"n":340,"err":"TypeError: Cannot read properties of undefined (reading 'amp')"}
+{"n":341,"readouts":[{"id":"p","label":"Piston","last":null,"unit":"NaN mm","raw":"NaN mm"},{"id":"b","label":"Beam tilt","last":0,"unit":"°","raw":"0°"}]}
+{"n":342,"err":"TypeError: Cannot read properties of undefined (reading 'spray')"}
+{"n":343,"err":"TypeError: Cannot read properties of undefined (reading 'rc')"}
+{"n":344,"err":"TypeError: Cannot read properties of undefined (reading 'arm')"}
+{"n":345,"err":"TypeError: Cannot read properties of undefined (reading 'arm')"}
+{"n":346,"err":"TypeError: Cannot read properties of undefined (reading 'arm')"}
+{"n":347,"readouts":[{"id":"a","label":"Turned","last":null,"unit":"NaN°","raw":"NaN°"}]}
+{"n":348,"err":"TypeError: Cannot read properties of undefined (reading 'gap')"}
+{"n":349,"err":"TypeError: Cannot read properties of undefined (reading 'step')"}
+{"n":350,"err":"TypeError: Cannot read properties of undefined (reading 'reach')"}
+{"n":351,"err":"TypeError: Cannot read properties of undefined (reading 'k')"}
+{"n":352,"err":"TypeError: Cannot read properties of undefined (reading 'small')"}
+{"n":353,"err":"TypeError: Cannot read properties of undefined (reading 'n')"}
+{"n":354,"err":"TypeError: Cannot read properties of undefined (reading 'g')"}
+{"n":355,"err":"TypeError: Cannot read properties of undefined (reading 'spin')"}
+{"n":356,"err":"TypeError: Cannot read properties of undefined (reading 'spin')"}
+{"n":357,"readouts":[{"id":"w","label":"Wheel","last":null,"unit":"NaN rpm","raw":"NaN rpm"},{"id":"t","label":"Wheel lean","last":14,"unit":"°","raw":"14°"},{"id":"v","label":"Valve rod","last":12,"unit":"mm","raw":"12 mm"}]}
+{"n":358,"err":"TypeError: Cannot read properties of undefined (reading 'body')"}
+{"n":359,"err":"TypeError: Cannot read properties of undefined (reading 'm')"}
+{"n":360,"err":"TypeError: Cannot read properties of undefined (reading 'sw')"}
+{"n":361,"err":"TypeError: Cannot read properties of undefined (reading 'cl')"}
+{"n":362,"err":"TypeError: Cannot read properties of undefined (reading 'g')"}
+{"n":363,"err":"TypeError: Cannot read properties of undefined (reading 'm')"}
+{"n":364,"readouts":[{"id":"w","label":"Drum","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"n","label":"Steps","last":0,"unit":"","raw":"0"}]}
+{"n":365,"err":"TypeError: Cannot read properties of undefined (reading 'd')"}
+{"n":366,"err":"TypeError: Cannot read properties of undefined (reading 'p')"}
+{"n":367,"err":"TypeError: Cannot read properties of undefined (reading 'step')"}
+{"n":368,"err":"TypeError: Cannot read properties of undefined (reading 'ratio')"}
+{"n":369,"err":"TypeError: Cannot read properties of undefined (reading 'amp')"}
+{"n":370,"err":"TypeError: Cannot read properties of undefined (reading 'teeth')"}
+{"n":371,"readouts":[{"id":"in","label":"Pinion","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"out","label":"Wheel","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"face","label":"Pinion is","last":null,"unit":"","raw":"undefined"}]}
+{"n":372,"err":"TypeError: Cannot read properties of undefined (reading 'load')"}
+{"n":373,"err":"TypeError: Cannot read properties of undefined (reading 'load')"}
+{"n":374,"err":"TypeError: Cannot read properties of undefined (reading 'throw')"}
+{"n":375,"err":"TypeError: Cannot read properties of undefined (reading 'slide')"}
+{"n":376,"err":"TypeError: Cannot read properties of undefined (reading 'pos')"}
+{"n":377,"err":"TypeError: Cannot read properties of undefined (reading 'pos')"}
+{"n":378,"err":"TypeError: Cannot read properties of undefined (reading 'len')"}
+{"n":379,"err":"TypeError: Cannot read properties of undefined (reading 'feed')"}
+{"n":380,"err":"TypeError: Cannot read properties of undefined (reading 'feed')"}
+{"n":381,"err":"TypeError: Cannot read properties of undefined (reading 'w')"}
+{"n":382,"err":"TypeError: Cannot read properties of undefined (reading 'adj')"}
+{"n":383,"err":"TypeError: Cannot read properties of undefined (reading 'ratio')"}
+{"n":384,"err":"TypeError: Cannot read properties of undefined (reading 'pitch')"}
+{"n":385,"err":"TypeError: Cannot read properties of undefined (reading 'open')"}
+{"n":386,"err":"TypeError: Cannot read properties of undefined (reading 'fold')"}
+{"n":387,"err":"TypeError: Cannot read properties of undefined (reading 'low')"}
+{"n":388,"err":"TypeError: Cannot read properties of undefined (reading 't')"}
+{"n":389,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":390,"err":"TypeError: Cannot read properties of undefined (reading 'fly')"}
+{"n":391,"readouts":[{"id":"drive","label":"Driving","last":null,"unit":"Neither","raw":"Neither"},{"id":"v","label":"Piston","last":null,"unit":"NaN mm/s","raw":"NaN mm/s"}]}
+{"n":392,"err":"TypeError: Cannot read properties of undefined (reading 'stroke')"}
+{"n":393,"err":"TypeError: Cannot read properties of undefined (reading 'tilt')"}
+{"n":394,"err":"TypeError: Cannot read properties of undefined (reading 'dir')"}
+{"n":395,"err":"TypeError: Cannot read properties of undefined (reading 'pos')"}
+{"n":396,"readouts":[{"id":"beat","label":"Beats","last":null,"unit":"–","raw":"–"},{"id":"swing","label":"Swing","last":null,"unit":"±°","raw":"±0°"}]}
+{"n":397,"readouts":[{"id":"cr","label":"Crank","last":null,"unit":"NaN°","raw":"NaN°"},{"id":"sh","label":"Shuttle","last":null,"unit":"NaN mm","raw":"NaN mm"}]}
+{"n":398,"err":"TypeError: Cannot read properties of undefined (reading 'dw')"}
+{"n":399,"readouts":[{"id":"len","label":"Link length","last":null,"unit":"NaN mm","raw":"NaN mm"},{"id":"t","label":"Nut turns","last":null,"unit":"NaN turns","raw":"NaN turns"}]}
+{"n":400,"err":"TypeError: Cannot read properties of undefined (reading 'st')"}
+{"n":401,"readouts":[{"id":"sl","label":"Slide","last":null,"unit":"NaN mm","raw":"NaN mm"},{"id":"w","label":"Wheel","last":0,"unit":"rpm","raw":"0 rpm"}]}
+{"n":402,"readouts":[{"id":"beat","label":"Beats","last":null,"unit":"–","raw":"–"},{"id":"up","label":"Balance swing","last":0,"unit":"°","raw":"0°"}]}
+{"n":403,"err":"TypeError: Cannot read properties of undefined (reading 'h')"}
+{"n":404,"err":"TypeError: Cannot read properties of undefined (reading 't')"}
+{"n":405,"err":"TypeError: Cannot read properties of undefined (reading 'a')"}
+{"n":406,"err":"TypeError: Cannot read properties of undefined (reading 'f')"}
+{"n":407,"err":"TypeError: Cannot read properties of undefined (reading 'w')"}
+{"n":408,"err":"TypeError: Cannot read properties of undefined (reading 'd')"}
+{"n":409,"err":"TypeError: Cannot read properties of undefined (reading 'ratio')"}
+{"n":410,"err":"TypeError: Cannot read properties of undefined (reading 'board')"}
+{"n":411,"err":"TypeError: Cannot read properties of undefined (reading 'g')"}
+{"n":412,"err":"TypeError: Cannot read properties of undefined (reading 'mode')"}
+{"n":413,"err":"TypeError: Cannot read properties of undefined (reading 'nut')"}
+{"n":414,"readouts":[{"id":"p","label":"Pinion","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"a","label":"Plate","last":null,"unit":"NaN rpm","raw":"NaN rpm"}]}
+{"n":415,"err":"TypeError: Cannot read properties of undefined (reading 'dir')"}
+{"n":416,"err":"TypeError: Cannot read properties of undefined (reading 'k')"}
+{"n":417,"err":"TypeError: Cannot read properties of undefined (reading 'bend')"}
+{"n":418,"err":"TypeError: Cannot read properties of undefined (reading 'h')"}
+{"n":419,"err":"TypeError: Cannot read properties of undefined (reading 'a')"}
+{"n":420,"err":"TypeError: Cannot read properties of undefined (reading 'k')"}
+{"n":421,"err":"TypeError: Cannot read properties of undefined (reading 'tw')"}
+{"n":422,"readouts":[{"id":"sw","label":"Piston","last":null,"unit":"NaN°","raw":"NaN°"},{"id":"st","label":"Steam on","last":null,"unit":"Right","raw":"Right"}]}
+{"n":423,"readouts":[{"id":"st","label":"Steam on","last":null,"unit":"Lower","raw":"Lower"}]}
+{"n":424,"readouts":[{"id":"x","label":"Side piston","last":null,"unit":"NaN mm","raw":"NaN mm"},{"id":"y","label":"Inner piston","last":null,"unit":"NaN mm","raw":"NaN mm"}]}
+{"n":425,"err":"TypeError: Cannot read properties of undefined (reading 'steam')"}
+{"n":426,"err":"TypeError: Cannot read properties of undefined (reading 'steam')"}
+{"n":427,"err":"TypeError: Cannot read properties of undefined (reading 'steam')"}
+{"n":428,"err":"TypeError: Cannot read properties of undefined (reading 'steam')"}
+{"n":429,"err":"TypeError: Cannot read properties of undefined (reading '0')"}
+{"n":430,"err":"TypeError: Cannot read properties of undefined (reading 'flow')"}
+{"n":431,"err":"TypeError: Cannot read properties of undefined (reading 'flow')"}
+{"n":432,"err":"TypeError: Cannot read properties of undefined (reading 'flow')"}
+{"n":433,"err":"TypeError: Cannot read properties of undefined (reading 'flow')"}
+{"n":434,"readouts":[{"id":"w","label":"Wheel","last":0,"unit":"rpm","raw":"0 rpm"}]}
+{"n":435,"readouts":[{"id":"w","label":"Wheel","last":0,"unit":"rpm","raw":"0 rpm"}]}
+{"n":436,"readouts":[{"id":"w","label":"Wheel","last":0,"unit":"rpm","raw":"0 rpm"}]}
+{"n":437,"readouts":[{"id":"w","label":"Wheel","last":0,"unit":"rpm","raw":"0 rpm"}]}
+{"n":438,"err":"TypeError: Cannot read properties of undefined (reading 'flow')"}
+{"n":439,"err":"TypeError: Cannot read properties of undefined (reading 'flow')"}
+{"n":440,"err":"TypeError: Cannot read properties of undefined (reading 'flow')"}
+{"n":441,"err":"TypeError: Cannot read properties of undefined (reading 'flow')"}
+{"n":442,"err":"TypeError: Cannot read properties of undefined (reading 'flow')"}
+{"n":443,"err":"TypeError: Cannot read properties of undefined (reading 'flow')"}
+{"n":444,"err":"TypeError: Cannot read properties of undefined (reading 'w')"}
+{"n":445,"err":"TypeError: Cannot read properties of undefined (reading 'sup')"}
+{"n":446,"err":"ReferenceError: document is not defined"}
+{"n":447,"err":"TypeError: Cannot read properties of undefined (reading 'al')"}
+{"n":448,"err":"TypeError: Cannot read properties of undefined (reading 'd')"}
+{"n":449,"readouts":[{"id":"q","label":"Delivered","last":0,"unit":"L","raw":"0.0 L"},{"id":"s","label":"Stroke","last":null,"unit":"Stopped","raw":"Stopped"}]}
+{"n":450,"readouts":[{"id":"q","label":"Delivered","last":0,"unit":"L","raw":"0.0 L"},{"id":"s","label":"Stroke","last":null,"unit":"Stopped","raw":"Stopped"}]}
+{"n":451,"err":"TypeError: Cannot read properties of undefined (reading 'air')"}
+{"n":452,"readouts":[{"id":"q","label":"Delivered","last":null,"unit":"NaN L","raw":"NaN L"},{"id":"s","label":"Stroke","last":null,"unit":"Up","raw":"Up"}]}
+{"n":453,"readouts":[{"id":"q","label":"Delivered","last":null,"unit":"NaN L","raw":"NaN L"},{"id":"s","label":"Pushing","last":null,"unit":"Left","raw":"Left"}]}
+{"n":454,"readouts":[{"id":"q","label":"Delivered","last":null,"unit":"NaN L","raw":"NaN L"},{"id":"s","label":"Stroke","last":null,"unit":"Down","raw":"Down"}]}
+{"n":455,"readouts":[{"id":"rpm","label":"Drum","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"valve","label":"Red valve","last":null,"unit":"open","raw":"open"}]}
+{"n":456,"readouts":[{"id":"rpm","label":"Drum","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"out","label":"Red piston","last":null,"unit":"NaN mm out","raw":"NaN mm out"}]}
+{"n":457,"err":"TypeError: Cannot read properties of undefined (reading 'cw')"}
+{"n":458,"err":"TypeError: Cannot read properties of undefined (reading 'load')"}
+{"n":459,"readouts":[{"id":"rpm","label":"Wind wheel","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"drive","label":"Screw drives","last":null,"unit":"left","raw":"left"},{"id":"h","label":"Left bucket","last":1.5,"unit":"m","raw":"1.5 m"}]}
+{"n":460,"err":"TypeError: Cannot read properties of undefined (reading 'notch')"}
+{"n":461,"err":"TypeError: Cannot read properties of undefined (reading 'swing')"}
+{"n":462,"readouts":[{"id":"rpm","label":"Wheel","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"v","label":"Chain","last":null,"unit":"NaN cm/s","raw":"NaN cm/s"}]}
+{"n":463,"readouts":[{"id":"h","label":"Water","last":2.22,"unit":"m","raw":"2.22 m"},{"id":"g","label":"Tilt","last":0,"unit":"°","raw":"0°"},{"id":"m","label":"Mud","last":12,"unit":"cm","raw":"12 cm"}]}
+{"n":464,"err":"TypeError: Cannot read properties of undefined (reading 'jet')"}
+{"n":465,"readouts":[{"id":"q","label":"Delivered","last":null,"unit":"NaN L","raw":"NaN L"},{"id":"s","label":"Lifting","last":null,"unit":"Left","raw":"Left"}]}
+{"n":466,"err":"TypeError: Cannot read properties of undefined (reading 'rd')"}
+{"n":467,"readouts":[{"id":"lf","label":"Lift","last":0,"unit":"cm","raw":"0.0 cm"},{"id":"nk","label":"Strokes","last":0,"unit":"","raw":"0"}]}
+{"n":468,"err":"TypeError: Cannot read properties of undefined (reading 'bed')"}
+{"n":469,"err":"TypeError: Cannot read properties of undefined (reading 'tw')"}
+{"n":470,"err":"TypeError: Cannot read properties of undefined (reading 'lift')"}
+{"n":471,"readouts":[{"id":"lo","label":"Air below","last":1,"unit":"atm","raw":"1.0 atm"},{"id":"hi","label":"Air above","last":1,"unit":"atm","raw":"1.0 atm"},{"id":"bl","label":"Last blow","last":null,"unit":"None yet","raw":"None yet"}]}
+{"n":472,"err":"TypeError: Cannot read properties of undefined (reading 'ps')"}
+{"n":473,"err":"TypeError: Cannot read properties of undefined (reading 'stroke')"}
+{"n":474,"err":"TypeError: Cannot read properties of undefined (reading 'fire')"}
+{"n":475,"err":"TypeError: Cannot read properties of undefined (reading 'jet')"}
+{"n":476,"err":"TypeError: Cannot read properties of undefined (reading 'jet')"}
+{"n":477,"err":"TypeError: Cannot read properties of undefined (reading 'cond')"}
+{"n":478,"err":"TypeError: Cannot read properties of undefined (reading 'screw')"}
+{"n":479,"err":"TypeError: Cannot read properties of undefined (reading 'cw')"}
+{"n":480,"err":"TypeError: Cannot read properties of undefined (reading 'ld')"}
+{"n":481,"readouts":[{"id":"n","label":"Drum turns","last":null,"unit":"NaN","raw":"NaN"},{"id":"v","label":"Gas","last":null,"unit":"NaN L","raw":"NaN L"}]}
+{"n":482,"err":"TypeError: Cannot read properties of undefined (reading 'n')"}
+{"n":483,"readouts":[{"id":"f","label":"Fills","last":null,"unit":"NaN","raw":"NaN"},{"id":"v","label":"Gas","last":null,"unit":"NaN L","raw":"NaN L"}]}
+{"n":484,"err":"TypeError: Cannot read properties of undefined (reading 'turns')"}
+{"n":485,"err":"TypeError: Cannot read properties of undefined (reading 'angle')"}
+{"n":486,"err":"TypeError: Cannot read properties of undefined (reading 'mode')"}
+{"n":487,"err":"TypeError: Cannot read properties of undefined (reading 'boat')"}
+{"n":488,"err":"TypeError: Cannot read properties of undefined (reading 'pitch')"}
+{"n":489,"err":"TypeError: Cannot read properties of undefined (reading 'buckets')"}
+{"n":490,"err":"TypeError: Cannot read properties of undefined (reading 'k')"}
+{"n":491,"err":"TypeError: Cannot read properties of undefined (reading 'dir')"}
+{"n":492,"err":"TypeError: Cannot read properties of undefined (reading 'pull')"}
+{"n":493,"readouts":[{"id":"stone","label":"Stone","last":null,"unit":"NaN cm up","raw":"NaN cm up"},{"id":"grip","label":"Grip","last":null,"unit":"loose","raw":"loose"}]}
+{"n":494,"err":"TypeError: Cannot read properties of undefined (reading 'w')"}
+{"n":495,"err":"TypeError: Cannot read properties of undefined (reading 'drive')"}
+{"n":496,"err":"TypeError: Cannot read properties of undefined (reading 'd')"}
+{"n":497,"readouts":[{"id":"r","label":"Fan","last":null,"unit":"NaN rpm","raw":"NaN rpm"},{"id":"t","label":"Blade tips","last":null,"unit":"NaN cm/s","raw":"NaN cm/s"}]}
+{"n":498,"err":"TypeError: Cannot read properties of undefined (reading 'p')"}
+{"n":499,"err":"TypeError: Cannot read properties of undefined (reading 'p')"}
+{"n":500,"err":"TypeError: Cannot read properties of undefined (reading 'pressure')"}
+{"n":501,"err":"TypeError: Cannot read properties of undefined (reading 'air')"}
+{"n":502,"err":"TypeError: Cannot read properties of undefined (reading 'big')"}
+{"n":503,"err":"TypeError: Cannot read properties of undefined (reading 'bottom')"}
+{"n":504,"readouts":[{"id":"e","label":"Upper gear","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"f","label":"Middle gear","last":0,"unit":"rpm","raw":"0 rpm"},{"id":"g","label":"Lower gear","last":0,"unit":"rpm","raw":"0 rpm"}]}
+{"n":505,"err":"TypeError: Cannot read properties of undefined (reading 'hold')"}
+{"n":506,"err":"TypeError: Cannot read properties of undefined (reading 'top')"}
+{"n":507,"err":"TypeError: Cannot read properties of undefined (reading 'fast')"}

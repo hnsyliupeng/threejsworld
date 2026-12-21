@@ -37,6 +37,9 @@ node scripts/build-data.mjs   # 重新生成 assets/data.js
 （`i18n/zh/movements/NNN.js`，提供中文标题/零件/步骤）与主数据表
 （`data/movements.js`，提供家族与 Brown 原文）。家族导读、代表机构深度卡与计算推导库为本站原创，
 分别位于 `assets/families-zh.js`、`assets/featured-zh.js`、`assets/calc-zh.js`。
+参数表中的“实测读数”来自逐个打开模型采集其 HUD 实时读数（`scripts/merge-measured.mjs`，
+原始采样见 `assets/measured.jsonl`，浏览器缺失时以离线执行模型代码的采样兜底），
+由此计算每机构的实测传动比并预设到交互计算器中。
 
 ## 目录
 

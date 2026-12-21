@@ -73,6 +73,20 @@ for (const m of MOVEMENTS) {
   try {
     modelTeeth = [...new Set([...readFileSync(`movements/${pad(n)}/movement.js`, 'utf8').matchAll(/teeth\s*:\s*(\d+)/g)].map(x => +x[1]))];
   } catch (e) { /* 无文件时留空 */ }
+  // 模型源码中的命名数值参数（半径/齿数/行程/直径等），取自 movement.js 字面量并去重
+  let srcParams = [];
+  try {
+    const src = readFileSync(`movements/${pad(n)}/movement.js`, 'utf8');
+    const KW = /(teeth|radius|pitch|crank|stroke|bore|diameter|length|width|height|angle|count|spokes|grooves|slots|ratio|lead|screw|depth|thick|inner|outer)/i;
+    for (const mm of src.matchAll(/([A-Za-z_$][\w$]*)\s*[:=]\s*(\d+(?:\.\d+)?)/g)) {
+      const name = mm[1], val = parseFloat(mm[2]);
+      if (!KW.test(name)) continue;
+      if (!(val >= 2 || (val > 0 && val < 2 && /ratio|pitch|lead/i.test(name)))) continue;
+      if (/^(id|n|number|value)$/i.test(name)) continue;
+      if (!srcParams.some(q => q.name === name && q.v === val)) srcParams.push({ name, v: val });
+      if (srcParams.length >= 10) break;
+    }
+  } catch (e) { /* 无文件时留空 */ }
   // Brown 英文原文中出现的数字（可能含图号引用），只作核对线索
   const textNums = [];
   for (const mm of (m.text || '').matchAll(/\d+(?:\.\d+)?/g)) {
@@ -86,7 +100,7 @@ for (const m of MOVEMENTS) {
     titleEn: m.title,
     ledeZh: (zh && zh.lede) || (en && en.lede) || '',
     altZh: (zh && zh.alt) || (en && en.alt) || '',
-    parts, controls, readoutsZh, modelTeeth, textNums,
+    parts, controls, readoutsZh, modelTeeth, textNums, srcParams,
     howZh: (zh && zh.how) || (en && en.how) || [],
     noteZh: (zh && zh.note) || (en && en.note) || '',
     textZh: (zh && zh.text) || '',

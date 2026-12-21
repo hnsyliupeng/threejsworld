@@ -45,7 +45,9 @@ git clone --depth 1 https://github.com/avsthiago/mechanisms-wiki.git
 | `assets/families-zh.js` | 14 篇家族导读（本站原创撰写） |
 | `assets/featured-zh.js` | 12 张代表机构深度卡（本站原创撰写） |
 | `assets/calc-zh.js` | 14 个家族的公式推导、参数表规则与交互计算器（本站原创撰写） |
+| `assets/measured.js`、`assets/measured.jsonl`、`assets/exec-measured.jsonl` | 逐机构实测读数（浏览器采样 + 离线执行采样）与实测传动比 |
 | `scripts/build-data.mjs` | 数据构建管线：`node scripts/build-data.mjs` 可重新生成 `assets/data.js` |
+| `scripts/merge-measured.mjs` | 把实测采样整理为 `assets/measured.js` |
 | `serve.py` | 本地服务器（静态文件 + `/v/` 与深层链接回退到观看器） |
 | `README.md`、`RESOURCE-MANIFEST.md` | 项目说明（中文） |
 

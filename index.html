@@ -153,6 +153,7 @@
   .curve-box svg{width:100%;height:auto;display:block}
   ul.checks{margin:4px 0;padding-left:20px;font-size:14px}
   ul.checks li{margin:4px 0}
+  .measured-box{background:#eef4ef;border:1px solid #b9d2c0;border-left:4px solid var(--accent2);border-radius:0 10px 10px 0;padding:10px 14px;font-size:14px;margin:10px 0}
   .hidden{display:none!important}
 </style>
 </head>
@@ -282,6 +283,7 @@
           <h2>计算推导与参数分析 <span class="en">公式从哪来 · 参数代入 · 动手算一算</span></h2>
           <div id="dDeriveTitle" class="calc-title"></div>
           <p id="dDeriveIntro" class="note"></p>
+          <div id="dMeasured" class="measured-box hidden"></div>
           <ol class="steps" id="dDeriveSteps"></ol>
           <h3 class="sub">本机构参数表 <span class="en">来自模型与布朗原文（标注来源）</span></h3>
           <dl class="kv" id="dParams"></dl>
@@ -290,6 +292,8 @@
           <div id="dCalcNote" class="note" style="margin-top:8px"></div>
           <h3 class="sub">检验方法</h3>
           <ul class="checks" id="dChecks"></ul>
+          <h3 class="sub">数值算例 <span class="en">用计算器默认值代入公式验算一遍</span></h3>
+          <div id="dExample" class="alt"></div>
         </div>
         <div class="panel" id="dCtrlPanel">
           <h2>动手改一改 <span class="en">模型里的教学控件</span></h2>
@@ -328,6 +332,7 @@
 <script src="assets/families-zh.js"></script>
 <script src="assets/featured-zh.js"></script>
 <script src="assets/calc-zh.js"></script>
+<script src="assets/measured.js"></script>
 <script>
 (function () {
   "use strict";
@@ -554,6 +559,7 @@
   }
   function renderCalc(m) {
     var panel = document.getElementById("dCalcPanel"), fc = CALC[m.family];
+    var meas = (window.MEASURED || {})[m.n];
     if (!fc) { panel.classList.add("hidden"); return; }
     panel.classList.remove("hidden");
     document.getElementById("dDeriveTitle").textContent = fc.deriveTitle;
@@ -574,6 +580,16 @@
       rows.push(["齿数参数", m.modelTeeth.join("、") + " 齿 <span class='params-note'>（取自模型源码 teeth 参数）</span>"]);
     }
     rows.push(["零件清单", m.parts.length + " 个零件（见上方拆解面板，颜色与模型对应）"]);
+    if (m.srcParams && m.srcParams.length) {
+      rows.push(["源码命名参数", m.srcParams.slice(0, 8).map(function (q) { return esc(q.name) + "=" + q.v; }).join("、") +
+        ' <span class="params-note">（取自模型源码字面量，单位为模型内部单位）</span>']);
+    }
+    if (meas && meas.rows && meas.rows.length) {
+      rows.push(["实测读数", meas.rows.slice(0, 4).map(function (r) {
+        var range = (r[2] !== r[3] && r[1] !== null && r[2] !== null) ? "（范围 " + r[2] + "–" + r[3] + "）" : "";
+        return esc(r[0]) + "：" + (r[1] === null ? "—" : r[1] + esc(r[4] || "")) + range;
+      }).join("；") + ' <span class="params-note">（浏览器实测，默认档位）</span>']);
+    }
     if (m.textNums && m.textNums.length) {
       rows.push(["原文数字线索", m.textNums.slice(0, 4).map(function (t) { return "…" + esc(t.ctx) + "…" }).join("；") +
         ' <span class="params-note">（布朗英文原文片段，可能含图号引用，仅供核对）</span>']);
@@ -586,6 +602,11 @@
     if (m.family === "gears" && m.modelTeeth && m.modelTeeth.length >= 2) { vals.z1 = m.modelTeeth[0]; vals.z2 = m.modelTeeth[1]; }
     if (m.family === "gears" && m.modelTeeth && m.modelTeeth.length === 1) { vals.z1 = m.modelTeeth[0]; }
     if (m.family === "ratchets" && m.modelTeeth && m.modelTeeth.length) { vals.z = m.modelTeeth[0]; }
+    if (meas && meas.ratio && meas.ratio.outV) {
+      var invR = Math.abs(meas.ratio.inV / meas.ratio.outV);
+      if (m.family === "gears" && isFinite(invR)) { vals.z1 = 20; vals.z2 = Math.min(120, Math.max(8, Math.round(20 * invR))); }
+      if (m.family === "belts" && isFinite(invR)) { vals.D1 = 100; vals.D2 = Math.min(400, Math.max(40, Math.round(100 * invR))); }
+    }
     var box = document.getElementById("dCalcBox");
     box.innerHTML = '<div class="calc-ins">' + fc.inputs.map(function (inp) {
       return '<div class="calc-in"><label for="ci-' + inp.id + '">' + esc(inp.label) + '</label><div class="row">' +
@@ -613,6 +634,22 @@
     var chk = document.getElementById("dChecks");
     chk.innerHTML = "";
     (fc.checks || []).forEach(function (s) { var li = document.createElement("li"); li.textContent = s; chk.appendChild(li); });
+    var mbox = document.getElementById("dMeasured");
+    if (meas && meas.ratio) {
+      var rt = meas.ratio, inv = rt.outIn !== 0 ? Math.abs(rt.inV / rt.outV) : null;
+      mbox.innerHTML = "📐 <b>浏览器实测（默认档位）：</b>" + esc(rt.inLabel) + " <b>" + rt.inV + esc(rt.unit) + "</b> → " +
+        esc(rt.outLabel) + " <b>" + rt.outV + esc(rt.unit) + "</b>，传动比 i（输入/输出）≈ <b>" +
+        (inv === null ? "—" : fmtN(inv)) + "</b>，" + (rt.outIn < 0 ? "方向<span style='color:var(--accent)'>相反</span>" : "方向相同") +
+        "。把此数值代回上面公式即可互验。";
+      mbox.classList.remove("hidden");
+    } else if (meas && meas.rows && meas.rows.length) {
+      mbox.innerHTML = "📐 <b>浏览器实测（默认档位）：</b>" + meas.rows.slice(0, 4).map(function (r) {
+        return esc(r[0]) + " " + (r[1] === null ? "—" : r[1] + esc(r[4] || ""));
+      }).join("；") + "。";
+      mbox.classList.remove("hidden");
+    } else { mbox.classList.add("hidden"); }
+    var ex = (window.FAMILY_EXAMPLE || {})[m.family];
+    document.getElementById("dExample").textContent = ex || "（本家族暂无算例）";
   }
   function route() {
     var m = /^#\/m\/(\d+)$/.exec(location.hash || "");
