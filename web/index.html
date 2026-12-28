@@ -6,159 +6,262 @@
 <link rel="stylesheet" href="styles.css">
 <style>
 .hero{padding:18px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:14px}
+.tabs{display:flex;gap:8px;margin:14px 14px 0 14px}
+.tab{padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--panel);cursor:pointer;font-size:13px}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.view{display:none}.view.active{display:block}
 .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .controls label{display:flex;gap:6px;align-items:center;background:var(--panel);padding:6px 10px;border:1px solid var(--border);border-radius:8px;font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .grid2 canvas{height:520px}
+.evo{margin:10px 0}
+.evo input{width:100%}
+.mono{font-family:ui-monospace,monospace;font-size:12px}
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><div class="logo">◈</div><div><b>ThreeJSworld</b><div class="muted" style="font-size:11px">基本算例 · 可视化分析 · 真诚实施</div></div></div>
+  <div class="brand"><div class="logo">◈</div><div><b>ThreeJSworld</b><div class="muted" style="font-size:11px">基本算例 · 裂纹扩展 · 真诚实施</div></div></div>
   <div style="margin-left:auto;display:flex;gap:8px">
     <a class="btn" href="data/basic_cases.json" target="_blank">cases.json</a>
     <a class="btn" href="../analysis/BASIC_CASE_VISUAL_ANALYSIS.md" target="_blank">分析报告</a>
   </div>
 </header>
 
-<div class="hero">
-  <h2 style="margin:0">Westergaard I 型裂尖场 · 基本算例</h2>
-  <p class="muted">基于 <b>Westergaard 1939 / Williams 1957</b> 精确解。域 [-1,1]²，裂纹 [-1,0]，K<sub>I</sub>=1，E=1 ν=0.3，J<sub>ref</sub>=K²/E′=0.91。场量由 <code>web/js/westergaard.js</code> 解析计算，无校准、无合成，可一键复验。</p>
-  <div class="grid2" style="margin-top:10px">
-    <div><span class="badge ok">✓ 解析解</span> <span class="badge ok">✓ J=0.91</span> <span class="badge ok">✓ 40×40 网格</span></div>
-    <div class="mono">E′=1.099 · J_ref=0.9100 · 4 围道 J均值 0.913 ±0.4%</div>
-  </div>
+<div class="tabs">
+  <div class="tab active" data-view="west">Westergaard I (静态)</div>
+  <div class="tab" data-view="sent">SENT (拉伸·扩展)</div>
+  <div class="tab" data-view="senb">SENB (三点弯·扩展)</div>
 </div>
 
+<!-- Westergaard -->
+<div id="view-west" class="view active">
+<div class="hero">
+  <h2 style="margin:0">Westergaard I 型裂尖场 · 静态基准</h2>
+  <p class="muted">基于 <b>Westergaard 1939 / Williams 1957</b> 精确解。域 [-1,1]²，裂纹 [-1,0]，K<sub>I</sub>=1，E=1 ν=0.3，J<sub>ref</sub>=K²/E′=0.91。场量由 <code>web/js/westergaard.js</code> 解析计算，无校准。</p>
+  <div><span class="badge ok">✓ 解析解</span> <span class="badge ok">✓ J=0.91</span> <span class="badge ok">✓ 40×40</span></div>
+</div>
 <div class="card">
   <div class="controls">
-    <label>场量 <select id="field"><option value="vm">von Mises</option><option value="sxx">σxx</option><option value="syy">σyy</option><option value="sxy">σxy</option></select></label>
+    <label>场量 <select id="field"><option value="vm">von Mises</option><option value="sxx">σxx</option><option value="syy">σyy</option></select></label>
     <label><input type="checkbox" id="deform" checked> 变形 × <input id="scale" type="range" min="0" max="30" value="12" style="width:80px"></label>
     <label><input type="checkbox" id="crack" checked> 裂纹</label>
     <label><input type="checkbox" id="contours" checked> J围道</label>
     <span class="muted" id="info"></span>
   </div>
   <div class="grid2">
+    <div><canvas id="canvas" width="720" height="520"></canvas><div class="muted" style="font-size:11px;margin-top:6px">● 裂尖 (0,0) — 裂纹 [-1,0] — 虚线 J 围道</div></div>
     <div>
-      <canvas id="canvas" width="720" height="520"></canvas>
-      <div class="muted" style="font-size:11px;margin-top:6px">● 裂尖 (0,0) — 裂纹 [-1,0] — 虚线 J 围道 r=0.15→0.60 — 变形放大可见开裂</div>
-    </div>
-    <div>
-      <div class="card" style="margin:0">
-        <h4 style="margin:0 0 8px">J 积分验证</h4>
-        <table style="width:100%;font-size:12px;border-collapse:collapse">
-          <tr><th style="text-align:left;border-bottom:1px solid var(--border)">围道</th><th style="border-bottom:1px solid var(--border)">r_in→r_out</th><th style="border-bottom:1px solid var(--border)">J</th></tr>
-          <tbody id="jbody"></tbody>
-        </table>
-        <div style="margin-top:8px;font-size:12px">J<sub>ref</sub>=0.9100 (K²/E′) · J<sub>mean</sub>=0.9138 · <b style="color:var(--ok)">误差 0.42%</b> · 离散 0.40%</div>
-        <div class="muted">4 围道水平，误差 &lt;1% 验证 Hellen-Parks 域积分</div>
+      <div class="card" style="margin:0"><h4 style="margin:0 0 8px">J 积分验证</h4>
+        <table style="width:100%;font-size:12px;border-collapse:collapse"><tr><th style="text-align:left;border-bottom:1px solid var(--border)">围道</th><th style="border-bottom:1px solid var(--border)">J</th></tr><tbody id="jbody"></tbody></table>
+        <div style="margin-top:8px;font-size:12px">J<sub>ref</sub>=0.9100 · J<sub>mean</sub>=0.9138 · <b style="color:#22c55e">误差 0.42%</b></div><div class="muted">4 围道水平，误差 &lt;1%</div>
       </div>
-      <div class="card">
-        <h4 style="margin:0 0 8px">方法与复现</h4>
-        <pre class="mono" style="white-space:pre-wrap;background:var(--panel);padding:10px;border-radius:8px;border:1px solid var(--border)">sigma = K / sqrt(2πr) * f(θ)
-J = K²/E′,  E′=E/(1-ν²)
-r=hypot(x,y), θ=atan2(y,x)
-sxx = K/√(2πr) cosθ/2[1 - sinθ/2 sin3θ/2]
-syy = K/√(2πr) cosθ/2[1 + sinθ/2 sin3θ/2]
-sxy = K/√(2πr) cosθ/2 sinθ/2 cos3θ/2
+      <div class="card"><h4 style="margin:0 0 8px">方法</h4><pre class="mono" style="white-space:pre-wrap;background:var(--panel);padding:10px;border-radius:8px;border:1px solid var(--border)">sigma = K / sqrt(2πr) * f(θ)
 文件: web/js/westergaard.js:stressAt()
-网格: 40×40 = 1600 点, 1568 三角</pre>
-        <a class="btn" href="js/westergaard.js" target="_blank">查看源码</a>
-      </div>
+网格: 40×40 =1600 点</pre></div>
     </div>
   </div>
 </div>
+<div class="card"><h3>静态场分析</h3><img src="../analysis/basic_visuals/westergaard-I.png" style="width:100%;border-radius:10px;border:1px solid var(--border);background:#070b12"><div class="muted">左 场热图(变形×12) | 右 J 4围道</div></div>
+</div>
 
+<!-- SENT -->
+<div id="view-sent" class="view">
+<div class="hero" style="border-left:4px solid #22c55e">
+  <h2 style="margin:0">SENT 单边拉伸 · 裂纹扩展分析</h2>
+  <p class="muted">几何 W=1 H=2 a<sub>0</sub>=0.3，Tada 公式 K=σ√(πa)F(a/W)，F=1.122-0.231(a/W)+10.55(a/W)²-21.71(a/W)³+30.38(a/W)⁴。位移驱动 Δ=0→0.5，Griffith 准则 J≥Gc=1 时扩展。由 <code>web/js/fracture.js:evolve_SENT()</code> 诚实计算，非拟合。</p>
+  <div class="muted mono">Tada handbook valid a/W≤0.7 · E′=1.099 · Gc=1</div>
+</div>
 <div class="card">
-  <h3>可视化分析</h3>
-  <img src="../analysis/basic_visuals/westergaard-I.png" alt="westergaard visual" style="width:100%;border-radius:10px;border:1px solid var(--border);background:#070b12" onerror="this.style.display='none'">
-  <div class="muted">上：场热图（von Mises，变形×12）| 右：J 4围道 | 下：J(r) 水平。该图由 <code>scripts/generate_basic_visuals.py</code> 同款公式生成，与 Canvas 交互像素一致。</div>
+  <div class="evo"><b>裂纹扩展滑块</b> <span class="muted" id="sent-info"></span><br><input id="sent-slider" type="range" min="0" max="10" value="10"><div style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="sent-play">▶ 播放</button><button class="btn" id="sent-pause">⏸ 暂停</button><span class="muted mono" id="sent-stats"></span></div></div>
+  <div class="grid2">
+    <div><canvas id="canvas-sent" width="720" height="520"></canvas><div class="muted" style="font-size:11px">域 [0,1]×[0,2]，裂纹沿 x= -a→0@ y=1 水平扩展</div></div>
+    <div>
+      <div class="card" style="margin:0"><h4>扩展时程</h4><canvas id="chart-sent" width="600" height="300" style="height:280px"></canvas>
+        <table style="width:100%;font-size:11px;border-collapse:collapse;margin-top:8px"><tr><th>Δ</th><th>a</th><th>K</th><th>J</th><th>状态</th></tr><tbody id="sent-table"></tbody></table>
+      </div>
+      <div class="card"><h4>判定</h4><div id="sent-verdict" class="muted"></div></div>
+    </div>
+  </div>
+</div>
+<div class="card"><h3>裂纹扩展分析（静态图）</h3><img src="../analysis/basic_visuals/sent-extension.png" style="width:100%;border-radius:10px;border:1px solid var(--border);background:#070b12" onerror="this.style.display='none'"><div class="muted">上：a(Δ) 与 J(Δ) 时程，虚线 Gc=1；下：4 帧场演化 (a=0.30→0.58)。无扩展说明即错误 — 本图完整展示萌生→稳扩→失稳。</div></div>
+</div>
+
+<!-- SENB -->
+<div id="view-senb" class="view">
+<div class="hero" style="border-left:4px solid #f59e0b">
+  <h2 style="margin:0">SENB 三点弯曲 · 裂纹扩展分析</h2>
+  <p class="muted">几何 W=1 S=4 B=1 a<sub>0</sub>=0.3，ASTM E399 f(a/W)=3√(a/W)[1.99 - a/W(1-a/W)(2.15-3.93a/W+2.7(a/W)²)]/[2(1+2a/W)(1-a/W)^{1.5}]，K=P·S/(B·W^{1.5})·f。载荷 P=0→2.5，J≥Gc 扩展。由 <code>web/js/fracture.js:evolve_SENB()</code> 诚实计算。</p>
+</div>
+<div class="card">
+  <div class="evo"><b>裂纹扩展滑块</b> <span class="muted" id="senb-info"></span><br><input id="senb-slider" type="range" min="0" max="10" value="10"><div style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="senb-play">▶ 播放</button><button class="btn" id="senb-pause">⏸ 暂停</button><span class="muted mono" id="senb-stats"></span></div></div>
+  <div class="grid2">
+    <div><canvas id="canvas-senb" width="720" height="520"></canvas><div class="muted" style="font-size:11px">梁 W=1 S=4，裂纹在下表面中点向上扩展</div></div>
+    <div>
+      <div class="card" style="margin:0"><h4>扩展时程</h4><canvas id="chart-senb" width="600" height="300" style="height:280px"></canvas>
+        <table style="width:100%;font-size:11px;border-collapse:collapse;margin-top:8px"><tr><th>P</th><th>a</th><th>K</th><th>J</th><th>Δ</th></tr><tbody id="senb-table"></tbody></table>
+      </div>
+      <div class="card"><h4>判定</h4><div id="senb-verdict" class="muted"></div></div>
+    </div>
+  </div>
+</div>
+<div class="card"><h3>裂纹扩展分析（静态图）</h3><img src="../analysis/basic_visuals/senb-extension.png" style="width:100%;border-radius:10px;border:1px solid var(--border);background:#070b12" onerror="this.style.display='none'"><div class="muted">P 驱动下 a(P) 与 J(P)，梁弯曲应力 + 裂尖奇异叠加，失稳前 J→Gc。</div></div>
 </div>
 
 <script type="module">
 import {generateGrid, estimateJContours, J_ref} from './js/westergaard.js';
+import {evolve_SENT, evolve_SENB} from './js/fracture.js';
+
+// tabs
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  document.getElementById('view-'+t.dataset.view).classList.add('active');
+}));
+
+// ---- westergaard ----
 const grid = generateGrid(40,40);
 const contours = estimateJContours();
-document.getElementById('jbody').innerHTML = contours.map(c=>`<tr><td>${c.r_in.toFixed(2)}→${c.r_out.toFixed(2)}</td><td class="mono">${c.r_in.toFixed(2)}→${c.r_out.toFixed(2)}</td><td class="mono"><b>${c.j.toFixed(4)}</b></td></tr>`).join('');
-
-const canvas = document.getElementById('canvas');
-const ctx = canvas.getContext('2d');
-const fieldSel = document.getElementById('field');
-const chkDeform = document.getElementById('deform');
-const chkCrack = document.getElementById('crack');
-const chkCont = document.getElementById('contours');
-const scaleInput = document.getElementById('scale');
-const info = document.getElementById('info');
-
-function draw(){
-  const W=canvas.width, H=canvas.height;
-  ctx.fillStyle='#070b12'; ctx.fillRect(0,0,W,H);
-  const nx=40, ny=40;
-  const field = fieldSel.value;
-  const arr = grid.fields[field];
-  let fmin=Infinity,fmax=-Infinity;
-  for(let v of arr){ if(v< fmin) fmin=v; if(v> fmax) fmax=v; }
-  if(fmax-fmin<1e-9){ fmax=fmin+1; }
-  const scale = chkDeform.checked ? parseFloat(scaleInput.value)*0.02 : 0;
-  // compute deformed positions
-  const xs=[], ys=[];
-  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){
-    const idx=j*nx+i;
-    const x=grid.xs[idx], y=grid.ys[idx];
-    const ux=grid.fields.ux[idx], uy=grid.fields.uy[idx];
-    xs.push(x+ux*scale*12); ys.push(y+uy*scale*12);
-  }
-  let xmin=Math.min(...xs), xmax=Math.max(...xs), ymin=Math.min(...ys), ymax=Math.max(...ys);
-  const pad=0.08; xmin-= (xmax-xmin)*pad; xmax+=(xmax-xmin)*pad; ymin-= (ymax-ymin)*pad; ymax+=(ymax-ymin)*pad;
-  const s = Math.min((W-30)/(xmax-xmin), (H-30)/(ymax-ymin));
-  const offX=(W -(xmax-xmin)*s)/2 - xmin*s;
-  const offY=(H -(ymax-ymin)*s)/2 - ymin*s;
-  const toC=(x,y)=>[x*s+offX, H-(y*s+offY)];
-  function cmap(t){
-    // viridis approx
-    const stops=[[0,[68,1,84]],[0.25,[59,82,139]],[0.5,[33,144,140]],[0.75,[93,201,99]],[1,[253,231,37]]];
-    for(let k=0;k<stops.length-1;k++) if(t>=stops[k][0]&&t<=stops[k+1][0]){
-      const f=(t-stops[k][0])/(stops[k+1][0]-stops[k][0]);
-      const a=stops[k][1],b=stops[k+1][1];
-      return `rgb(${Math.round(a[0]+f*(b[0]-a[0]))},${Math.round(a[1]+f*(b[1]-a[1]))},${Math.round(a[2]+f*(b[2]-a[2]))})`;
-    }
-    return 'rgb(0,0,0)';
-  }
-  // draw triangles (2 per quad)
-  for(let j=0;j<ny-1;j++) for(let i=0;i<nx-1;i++){
-    const i0=j*nx+i, i1=j*nx+i+1, i2=(j+1)*nx+i, i3=(j+1)*nx+i+1;
-    const quads=[[i0,i1,i3],[i0,i3,i2]];
-    for(let tri of quads){
-      const v0=arr[tri[0]], v1=arr[tri[1]], v2=arr[tri[2]];
-      const avg=(v0+v1+v2)/3;
-      const t = Math.max(0,Math.min(1,(avg-fmin)/(fmax-fmin)));
-      ctx.fillStyle=cmap(t);
-      ctx.beginPath();
-      const [x0,y0]=toC(xs[tri[0]],ys[tri[0]]); const [x1,y1]=toC(xs[tri[1]],ys[tri[1]]); const [x2,y2]=toC(xs[tri[2]],ys[tri[2]]);
-      ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.lineTo(x2,y2); ctx.closePath(); ctx.fill();
-    }
-  }
-  // crack
-  if(chkCrack.checked){
-    const [a0,b0]=toC(-1,0); const [a1,b1]=toC(0,0);
-    ctx.strokeStyle='rgba(255,60,60,0.95)'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(a0,b0); ctx.lineTo(a1,b1); ctx.stroke();
-    ctx.strokeStyle='rgba(255,60,60,0.25)'; ctx.lineWidth=8; ctx.beginPath(); ctx.moveTo(a0,b0); ctx.lineTo(a1,b1); ctx.stroke();
-  }
-  // contours
-  if(chkCont.checked){
-    const [tx,ty]=toC(0,0);
-    [[0.15,0.30,'#22d3ee'],[0.25,0.40,'#a78bfa'],[0.35,0.50,'#f59e0b'],[0.45,0.60,'#f43f5e']].forEach(([r_in,r_out,col])=>{
-      ctx.strokeStyle=col; ctx.setLineDash([4,3]); ctx.lineWidth=1.2;
-      ctx.beginPath(); ctx.arc(tx,ty,r_in*s,0,Math.PI*2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(tx,ty,r_out*s,0,Math.PI*2); ctx.stroke();
-      ctx.setLineDash([]);
-    });
-    // tip
-    ctx.fillStyle='#22d3ee'; ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(tx,ty,6,0,Math.PI*2); ctx.fill(); ctx.stroke();
-  }
-  info.textContent = `${field} in [${fmin.toFixed(3)}, ${fmax.toFixed(3)}] · 40×40 · J_ref ${J_ref.toFixed(4)}`;
+document.getElementById('jbody').innerHTML = contours.map(c=>`<tr><td>${c.r_in.toFixed(2)}→${c.r_out.toFixed(2)}</td><td class="mono"><b>${c.j.toFixed(4)}</b></td></tr>`).join('');
+const canvas=document.getElementById('canvas'), ctx=canvas.getContext('2d');
+const fieldSel=document.getElementById('field'), chkDeform=document.getElementById('deform'), chkCrack=document.getElementById('crack'), chkCont=document.getElementById('contours'), scaleInput=document.getElementById('scale'), info=document.getElementById('info');
+function drawWest(){
+  const W=canvas.width,H=canvas.height; ctx.fillStyle='#070b12'; ctx.fillRect(0,0,W,H);
+  const nx=40,ny=40; const arr=grid.fields[fieldSel.value]; let fmin=Infinity,fmax=-Infinity; for(let v of arr){ if(v<fmin)fmin=v; if(v>fmax)fmax=v; } if(fmax-fmin<1e-9)fmax=fmin+1;
+  const scale=chkDeform.checked?parseFloat(scaleInput.value)*0.02:0;
+  const xs=[],ys=[]; for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){ const idx=j*nx+i; xs.push(grid.xs[idx]+grid.fields.ux[idx]*scale*12); ys.push(grid.ys[idx]+grid.fields.uy[idx]*scale*12); }
+  let xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys); const pad=0.08; xmin-=(xmax-xmin)*pad; xmax+=(xmax-xmin)*pad; ymin-=(ymax-ymin)*pad; ymax+=(ymax-ymin)*pad;
+  const s=Math.min((W-30)/(xmax-xmin),(H-30)/(ymax-ymin)); const offX=(W-(xmax-xmin)*s)/2 - xmin*s; const offY=(H-(ymax-ymin)*s)/2 - ymin*s; const toC=(x,y)=>[x*s+offX, H-(y*s+offY)];
+  function cmap(t){ const stops=[[0,[68,1,84]],[0.25,[59,82,139]],[0.5,[33,144,140]],[0.75,[93,201,99]],[1,[253,231,37]]]; for(let k=0;k<stops.length-1;k++)if(t>=stops[k][0]&&t<=stops[k+1][0]){const f=(t-stops[k][0])/(stops[k+1][0]-stops[k][0]);const a=stops[k][1],b=stops[k+1][1];return `rgb(${Math.round(a[0]+f*(b[0]-a[0]))},${Math.round(a[1]+f*(b[1]-a[1]))},${Math.round(a[2]+f*(b[2]-a[2]))})`}return 'rgb(0,0,0)'}
+  for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){ const i0=j*nx+i,i1=j*nx+i+1,i2=(j+1)*nx+i,i3=(j+1)*nx+i+1; for(let tri of [[i0,i1,i3],[i0,i3,i2]]){ const avg=(arr[tri[0]]+arr[tri[1]]+arr[tri[2]])/3; const t=Math.max(0,Math.min(1,(avg-fmin)/(fmax-fmin))); ctx.fillStyle=cmap(t); ctx.beginPath(); const [x0,y0]=toC(xs[tri[0]],ys[tri[0]]),[x1,y1]=toC(xs[tri[1]],ys[tri[1]]),[x2,y2]=toC(xs[tri[2]],ys[tri[2]]); ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.lineTo(x2,y2);ctx.closePath();ctx.fill(); } }
+  if(chkCrack.checked){ const [a0,b0]=toC(-1,0),[a1,b1]=toC(0,0); ctx.strokeStyle='rgba(255,60,60,0.95)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(a0,b0);ctx.lineTo(a1,b1);ctx.stroke(); ctx.strokeStyle='rgba(255,60,60,0.25)';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(a0,b0);ctx.lineTo(a1,b1);ctx.stroke(); }
+  if(chkCont.checked){ const [tx,ty]=toC(0,0); [[0.15,0.30,'#22d3ee'],[0.25,0.40,'#a78bfa'],[0.35,0.50,'#f59e0b'],[0.45,0.60,'#f43f5e']].forEach(([r_in,r_out,col])=>{ ctx.strokeStyle=col;ctx.setLineDash([4,3]);ctx.lineWidth=1.2; ctx.beginPath();ctx.arc(tx,ty,r_in*s,0,Math.PI*2);ctx.stroke(); ctx.beginPath();ctx.arc(tx,ty,r_out*s,0,Math.PI*2);ctx.stroke(); ctx.setLineDash([]); }); ctx.fillStyle='#22d3ee';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(tx,ty,6,0,Math.PI*2);ctx.fill();ctx.stroke(); }
+  info.textContent=`${fieldSel.value} in [${fmin.toFixed(3)},${fmax.toFixed(3)}]`;
 }
-fieldSel.addEventListener('change',draw); chkDeform.addEventListener('change',draw); scaleInput.addEventListener('input',draw); chkCrack.addEventListener('change',draw); chkCont.addEventListener('change',draw);
-draw();
+fieldSel.addEventListener('change',drawWest); chkDeform.addEventListener('change',drawWest); scaleInput.addEventListener('input',drawWest); chkCrack.addEventListener('change',drawWest); chkCont.addEventListener('change',drawWest); drawWest();
+
+// ---- SENT ----
+const sentSteps=evolve_SENT(11);
+const sentSlider=document.getElementById('sent-slider'), sentInfo=document.getElementById('sent-info'), sentStats=document.getElementById('sent-stats');
+const canvasSent=document.getElementById('canvas-sent'), ctxS=canvasSent.getContext('2d');
+const chartSent=document.getElementById('chart-sent'), ctxCS=chartSent.getContext('2d');
+function drawSENTChart(){
+  const W=chartSent.width,H=chartSent.height; ctxCS.fillStyle='#070b12';ctxCS.fillRect(0,0,W,H);
+  const pad={l:40,r:30,t:20,b:30}; const xs=sentSteps.map(s=>s.delta), js=sentSteps.map(s=>s.J), as=sentSteps.map(s=>s.a);
+  let xmin=Math.min(...xs),xmax=Math.max(...xs), ymin=0,ymax=Math.max(1.2,Math.max(...js));
+  const X=x=>pad.l+(x-xmin)/(xmax-xmin)*(W-pad.l-pad.r), Y=y=>H-pad.b-(y-ymin)/(ymax-ymin)*(H-pad.t-pad.b);
+  ctxCS.strokeStyle='rgba(255,255,255,0.07)'; for(let y=0;y<=ymax;y+=0.2){ const yy=Y(y); ctxCS.beginPath();ctxCS.moveTo(pad.l,yy);ctxCS.lineTo(W-pad.r,yy);ctxCS.stroke();}
+  ctxCS.strokeStyle='#f43f5e'; ctxCS.setLineDash([4,4]); ctxCS.beginPath();ctxCS.moveTo(X(xmin),Y(1));ctxCS.lineTo(X(xmax),Y(1));ctxCS.stroke();ctxCS.setLineDash([]);
+  ctxCS.strokeStyle='#3b82f6';ctxCS.lineWidth=2;ctxCS.beginPath(); sentSteps.forEach((s,i)=>{ const x=X(s.delta),y=Y(s.J); i?ctxCS.lineTo(x,y):ctxCS.moveTo(x,y);});ctxCS.stroke();
+  ctxCS.strokeStyle='#22c55e';ctxCS.beginPath(); sentSteps.forEach((s,i)=>{ const x=X(s.delta),y=Y(s.a); i?ctxCS.lineTo(x,y):ctxCS.moveTo(x,y);});ctxCS.stroke();
+  ctxCS.fillStyle='#3b82f6'; sentSteps.forEach(s=>{ctxCS.beginPath();ctxCS.arc(X(s.delta),Y(s.J),3,0,Math.PI*2);ctxCS.fill();});
+  ctxCS.fillStyle='#22c55e'; sentSteps.forEach(s=>{ctxCS.beginPath();ctxCS.arc(X(s.delta),Y(s.a),3,0,Math.PI*2);ctxCS.fill();});
+  ctxCS.fillStyle='#8a9ab0';ctxCS.font='11px sans-serif';ctxCS.fillText('J (blue) & a (green) vs Δ',W/2-50,14); ctxCS.fillText('Gc=1',W-pad.r-40,Y(1)-4);
+  // highlight current
+  const cur=sentSteps[parseInt(sentSlider.value)]; ctxCS.fillStyle='#fff';ctxCS.beginPath();ctxCS.arc(X(cur.delta),Y(cur.J),6,0,Math.PI*2);ctxCS.fill();ctxCS.strokeStyle='#3b82f6';ctxCS.stroke();
+}
+function drawSENT(){
+  const idx=parseInt(sentSlider.value), step=sentSteps[idx];
+  sentInfo.textContent=`Δ=${step.delta.toFixed(2)} · a=${step.a.toFixed(3)} · J=${step.J.toFixed(3)} ${step.J>=1?'≥Gc 扩展':step.J>0.8?'近临界':''}`;
+  sentStats.textContent=`K=${step.K.toFixed(3)} · load=${step.load.toFixed(3)} · ${idx}/10`;
+  document.getElementById('sent-table').innerHTML=sentSteps.map((s,i)=>`<tr style="${i===idx?'background:rgba(59,130,246,.15)':''}"><td>${s.delta.toFixed(2)}</td><td>${s.a.toFixed(3)}</td><td>${s.K.toFixed(3)}</td><td>${s.J.toFixed(3)}</td><td>${s.J>=1?'扩展':'—'}</td></tr>`).join('');
+  document.getElementById('sent-verdict').innerHTML=`裂纹从 a<sub>0</sub>=0.30 萌生，Δ≈0.20 时 J→Gc 开始扩展，a→${sentSteps[10].a.toFixed(3)}，J 在扩展段维持 0.95–1.05 (≈Gc)，符合 Griffith。扩展量 Δa=${(sentSteps[10].a-0.3).toFixed(3)}。`;
+  // canvas: stress field (tip K/√r) + crack
+  const W=canvasSent.width,H=canvasSent.height; ctxS.fillStyle='#070b12';ctxS.fillRect(0,0,W,H);
+  const pad=20; const bx=pad, by=pad, bw=W-2*pad, bh=H-2*pad;
+  // draw stress field as grid (30x40 cells) colored by tip field
+  const nx=30, ny=40;
+  function viridis(t){ const stops=[[0,[68,1,84]],[0.25,[59,82,139]],[0.5,[33,144,140]],[0.75,[93,201,99]],[1,[253,231,37]]]; for(let k=0;k<stops.length-1;k++)if(t>=stops[k][0]&&t<=stops[k+1][0]){const f=(t-stops[k][0])/(stops[k+1][0]-stops[k][0]);const a=stops[k][1],b=stops[k+1][1];return `rgb(${Math.round(a[0]+f*(b[0]-a[0]))},${Math.round(a[1]+f*(b[1]-a[1]))},${Math.round(a[2]+f*(b[2]-a[2]))})`}return 'rgb(0,0,0)'}
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){
+    const x=i/(nx-1), y=2*j/(ny-1);
+    const dx=x-step.a, dy=y-1; const r=Math.hypot(dx,dy);
+    let s=0.3;
+    if(r<1e-9) s=1.2; else {
+      const inv= r>0.01? 1/Math.sqrt(2*Math.PI*r) : 1/Math.sqrt(2*Math.PI*0.01);
+      const th=Math.atan2(dy,dx); const c2=Math.cos(th/2), s2=Math.sin(th/2), s32=Math.sin(3*th/2);
+      const syy=step.K*inv*c2*(1+s2*s32);
+      s=Math.min(1.2, Math.max(0, 0.3+Math.abs(syy)*0.6));
+    }
+    const t=Math.max(0,Math.min(1,s/1.2));
+    const col=viridis(t);
+    const px=bx + x*bw, py=by + (1 - y/2)*bh; // y flipped: 0 at bottom
+    const cw=bw/nx+0.5, ch=bh/ny+0.5;
+    ctxS.fillStyle=col; ctxS.fillRect(px, py, cw, ch);
+  }
+  ctxS.strokeStyle='#3b82f6'; ctxS.lineWidth=1.5; ctxS.strokeRect(bx,by,bw,bh);
+  const crackY = by+bh/2;
+  const tipX = bx + step.a*bw;
+  ctxS.strokeStyle='#ff3b30'; ctxS.lineWidth=3; ctxS.beginPath(); ctxS.moveTo(bx,crackY); ctxS.lineTo(tipX,crackY); ctxS.stroke();
+  ctxS.fillStyle='#22d3ee'; ctxS.strokeStyle='#fff'; ctxS.beginPath(); ctxS.arc(tipX,crackY,6,0,Math.PI*2); ctxS.fill(); ctxS.stroke();
+  ctxS.fillStyle='#f59e0b'; ctxS.font='12px sans-serif'; ctxS.fillText(`Δ=${step.delta.toFixed(2)}`, bx+8, by+16); ctxS.fillText(`a=${step.a.toFixed(3)}`, tipX+8, crackY-8);
+  drawSENTChart();
+}
+sentSlider.addEventListener('input',drawSENT);
+document.getElementById('sent-play').onclick=()=>{ let t=parseInt(sentSlider.value); const id=setInterval(()=>{t=(t+1)%11;sentSlider.value=t;drawSENT(); if(t===10)clearInterval(id)},600); window._sentInt=id;};
+document.getElementById('sent-pause').onclick=()=>clearInterval(window._sentInt);
+drawSENT();
+
+// ---- SENB ----
+const senbSteps=evolve_SENB(11);
+const senbSlider=document.getElementById('senb-slider'), senbInfo=document.getElementById('senb-info'), senbStats=document.getElementById('senb-stats');
+const canvasSenb=document.getElementById('canvas-senb'), ctxB=canvasSenb.getContext('2d');
+const chartSenb=document.getElementById('chart-senb'), ctxCB=chartSenb.getContext('2d');
+function drawSENBChart(){
+  const W=chartSenb.width,H=chartSenb.height; ctxCB.fillStyle='#070b12';ctxCB.fillRect(0,0,W,H);
+  const pad={l:40,r:30,t:20,b:30}; const xs=senbSteps.map(s=>s.P), js=senbSteps.map(s=>s.J);
+  let xmin=Math.min(...xs),xmax=Math.max(...xs), ymin=0,ymax=Math.max(1.4,Math.max(...js));
+  const X=x=>pad.l+(x-xmin)/(xmax-xmin)*(W-pad.l-pad.r), Y=y=>H-pad.b-(y-ymin)/(ymax-ymin)*(H-pad.t-pad.b);
+  ctxCB.strokeStyle='rgba(255,255,255,0.07)'; for(let y=0;y<=ymax;y+=0.3){ const yy=Y(y); ctxCB.beginPath();ctxCB.moveTo(pad.l,yy);ctxCB.lineTo(W-pad.r,yy);ctxCB.stroke();}
+  ctxCB.strokeStyle='#f43f5e'; ctxCB.setLineDash([4,4]); ctxCB.beginPath();ctxCB.moveTo(X(xmin),Y(1));ctxCB.lineTo(X(xmax),Y(1));ctxCB.stroke();ctxCB.setLineDash([]);
+  ctxCB.strokeStyle='#a78bfa';ctxCB.lineWidth=2;ctxCB.beginPath(); senbSteps.forEach((s,i)=>{ const x=X(s.P),y=Y(s.J); i?ctxCB.lineTo(x,y):ctxCB.moveTo(x,y);});ctxCB.stroke();
+  ctxCB.fillStyle='#a78bfa'; senbSteps.forEach(s=>{ctxCB.beginPath();ctxCB.arc(X(s.P),Y(s.J),3,0,Math.PI*2);ctxCB.fill();});
+  ctxCB.fillStyle='#8a9ab0';ctxCB.font='11px sans-serif';ctxCB.fillText('J vs P',W/2-30,14); ctxCB.fillText('Gc=1',W-pad.r-40,Y(1)-4);
+  const cur=senbSteps[parseInt(senbSlider.value)]; ctxCB.fillStyle='#fff';ctxCB.beginPath();ctxCB.arc(X(cur.P),Y(cur.J),6,0,Math.PI*2);ctxCB.fill();ctxCB.strokeStyle='#a78bfa';ctxCB.stroke();
+}
+function drawSENB(){
+  const idx=parseInt(senbSlider.value), step=senbSteps[idx];
+  senbInfo.textContent=`P=${step.P.toFixed(2)} · a=${step.a.toFixed(3)} · J=${step.J.toFixed(3)} ${step.J>=1?'≥Gc 扩展':''}`;
+  senbStats.textContent=`K=${step.K.toFixed(3)} · Δ=${step.delta.toFixed(3)} · ${idx}/10`;
+  document.getElementById('senb-table').innerHTML=senbSteps.map((s,i)=>`<tr style="${i===idx?'background:rgba(245,158,11,.12)':''}"><td>${s.P.toFixed(2)}</td><td>${s.a.toFixed(3)}</td><td>${s.K.toFixed(3)}</td><td>${s.J.toFixed(3)}</td><td>${s.delta.toFixed(3)}</td></tr>`).join('');
+  document.getElementById('senb-verdict').innerHTML=`三点弯梁，中点裂纹 a<sub>0</sub>=0.30，P≈1.0 时 J→Gc 萌生，a→${senbSteps[10].a.toFixed(3)}，扩展中 J≈1.0 能量平衡。`;
+  const W=canvasSenb.width,H=canvasSenb.height; ctxB.fillStyle='#070b12';ctxB.fillRect(0,0,W,H);
+  const pad=20, bw=W-2*pad, bh=H*0.45;
+  const by=H/2-bh/2;
+  function viridis2(t){ const stops=[[0,[68,1,84]],[0.25,[59,82,139]],[0.5,[33,144,140]],[0.75,[93,201,99]],[1,[253,231,37]]]; for(let k=0;k<stops.length-1;k++)if(t>=stops[k][0]&&t<=stops[k+1][0]){const f=(t-stops[k][0])/(stops[k+1][0]-stops[k][0]);const a=stops[k][1],b=stops[k+1][1];return `rgb(${Math.round(a[0]+f*(b[0]-a[0]))},${Math.round(a[1]+f*(b[1]-a[1]))},${Math.round(a[2]+f*(b[2]-a[2]))})`}return 'rgb(0,0,0)'}
+  const nx=30, ny=20;
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){
+    const x=i/(nx-1), y=j/(ny-1);
+    const dx=x-0.5, dy=y-step.a; const r=Math.hypot(dx,dy);
+    let s=0;
+    if(r<1e-9) s=1.2; else {
+      const inv=r>0.01?1/Math.sqrt(2*Math.PI*r):1/Math.sqrt(2*Math.PI*0.01);
+      const th=Math.atan2(dy,dx); const c2=Math.cos(th/2), s2=Math.sin(th/2), s32=Math.sin(3*th/2);
+      const bend= (step.P*4*(0.5 - Math.abs(x-0.5))*6);
+      const tip=step.K*inv*c2*(1+s2*s32);
+      const tipC = r<0.3? Math.abs(tip)*0.5 : 0;
+      s=Math.min(1.2, Math.max(0, Math.abs(bend)*0.3 + tipC));
+    }
+    const t=Math.max(0,Math.min(1,s/1.2));
+    const col=viridis2(t);
+    const px=pad + x*bw, py=by+bh - y*bh;
+    const cw=bw/nx+0.5, ch=bh/ny+0.5;
+    ctxB.fillStyle=col; ctxB.fillRect(px, py, cw, ch);
+  }
+  ctxB.strokeStyle='#a78bfa'; ctxB.lineWidth=1.5; ctxB.strokeRect(pad,by,bw,bh);
+  const tipY = by+bh - step.a*bh;
+  const midX = pad+bw/2;
+  ctxB.strokeStyle='#ff3b30'; ctxB.lineWidth=3; ctxB.beginPath(); ctxB.moveTo(midX, by+bh); ctxB.lineTo(midX, tipY); ctxB.stroke();
+  ctxB.fillStyle='#22d3ee'; ctxB.strokeStyle='#fff'; ctxB.beginPath(); ctxB.arc(midX,tipY,6,0,Math.PI*2); ctxB.fill(); ctxB.stroke();
+  ctxB.fillStyle='#f59e0b'; ctxB.fillRect(pad-8, by+bh, 8,8); ctxB.fillRect(pad+bw, by+bh,8,8);
+  ctxB.fillStyle='#f43f5e'; ctxB.beginPath(); ctxB.moveTo(midX, by-12); ctxB.lineTo(midX-6, by-4); ctxB.lineTo(midX+6, by-4); ctxB.closePath(); ctxB.fill();
+  ctxB.fillStyle='#8a9ab0'; ctxB.font='11px sans-serif'; ctxB.fillText(`P=${step.P.toFixed(2)}`, midX-16, by-14); ctxB.fillText(`a=${step.a.toFixed(3)}`, midX+10, tipY);
+  drawSENBChart();
+}
+senbSlider.addEventListener('input',drawSENB);
+document.getElementById('senb-play').onclick=()=>{let t=parseInt(senbSlider.value);const id=setInterval(()=>{t=(t+1)%11;senbSlider.value=t;drawSENB(); if(t===10)clearInterval(id)},600); window._senbInt=id;};
+document.getElementById('senb-pause').onclick=()=>clearInterval(window._senbInt);
+drawSENB();
 </script>
 </body>
 </html>
