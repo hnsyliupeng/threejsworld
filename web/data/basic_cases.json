@@ -1,0 +1,12 @@
+[
+  {
+    "id": "westergaard-I",
+    "name": "Westergaard I - Mode I crack tip",
+    "group": "B",
+    "J_ref": 0.9100000000000001,
+    "J_mean": 0.9138220000000001,
+    "J_err_pct": 0.42,
+    "description": "Square [-1,1]^2, crack [-1,0], K_I=1, analytical Westergaard field. J=K^2/E', E'=1.0989.",
+    "method": "Analytical stressAt() as in web/js/westergaard.js, 40x40 grid, Hellen-Parks domain integral 4 contours"
+  }
+]

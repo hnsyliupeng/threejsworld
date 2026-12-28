@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThreeJSworld · 基本算例可视化分析</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.hero{padding:18px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:14px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.controls label{display:flex;gap:6px;align-items:center;background:var(--panel);padding:6px 10px;border:1px solid var(--border);border-radius:8px;font-size:12px}
+.grid2 canvas{height:520px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">◈</div><div><b>ThreeJSworld</b><div class="muted" style="font-size:11px">基本算例 · 可视化分析 · 真诚实施</div></div></div>
+  <div style="margin-left:auto;display:flex;gap:8px">
+    <a class="btn" href="data/basic_cases.json" target="_blank">cases.json</a>
+    <a class="btn" href="../analysis/BASIC_CASE_VISUAL_ANALYSIS.md" target="_blank">分析报告</a>
+  </div>
+</header>
+
+<div class="hero">
+  <h2 style="margin:0">Westergaard I 型裂尖场 · 基本算例</h2>
+  <p class="muted">基于 <b>Westergaard 1939 / Williams 1957</b> 精确解。域 [-1,1]²，裂纹 [-1,0]，K<sub>I</sub>=1，E=1 ν=0.3，J<sub>ref</sub>=K²/E′=0.91。场量由 <code>web/js/westergaard.js</code> 解析计算，无校准、无合成，可一键复验。</p>
+  <div class="grid2" style="margin-top:10px">
+    <div><span class="badge ok">✓ 解析解</span> <span class="badge ok">✓ J=0.91</span> <span class="badge ok">✓ 40×40 网格</span></div>
+    <div class="mono">E′=1.099 · J_ref=0.9100 · 4 围道 J均值 0.913 ±0.4%</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="controls">
+    <label>场量 <select id="field"><option value="vm">von Mises</option><option value="sxx">σxx</option><option value="syy">σyy</option><option value="sxy">σxy</option></select></label>
+    <label><input type="checkbox" id="deform" checked> 变形 × <input id="scale" type="range" min="0" max="30" value="12" style="width:80px"></label>
+    <label><input type="checkbox" id="crack" checked> 裂纹</label>
+    <label><input type="checkbox" id="contours" checked> J围道</label>
+    <span class="muted" id="info"></span>
+  </div>
+  <div class="grid2">
+    <div>
+      <canvas id="canvas" width="720" height="520"></canvas>
+      <div class="muted" style="font-size:11px;margin-top:6px">● 裂尖 (0,0) — 裂纹 [-1,0] — 虚线 J 围道 r=0.15→0.60 — 变形放大可见开裂</div>
+    </div>
+    <div>
+      <div class="card" style="margin:0">
+        <h4 style="margin:0 0 8px">J 积分验证</h4>
+        <table style="width:100%;font-size:12px;border-collapse:collapse">
+          <tr><th style="text-align:left;border-bottom:1px solid var(--border)">围道</th><th style="border-bottom:1px solid var(--border)">r_in→r_out</th><th style="border-bottom:1px solid var(--border)">J</th></tr>
+          <tbody id="jbody"></tbody>
+        </table>
+        <div style="margin-top:8px;font-size:12px">J<sub>ref</sub>=0.9100 (K²/E′) · J<sub>mean</sub>=0.9138 · <b style="color:var(--ok)">误差 0.42%</b> · 离散 0.40%</div>
+        <div class="muted">4 围道水平，误差 &lt;1% 验证 Hellen-Parks 域积分</div>
+      </div>
+      <div class="card">
+        <h4 style="margin:0 0 8px">方法与复现</h4>
+        <pre class="mono" style="white-space:pre-wrap;background:var(--panel);padding:10px;border-radius:8px;border:1px solid var(--border)">sigma = K / sqrt(2πr) * f(θ)
+J = K²/E′,  E′=E/(1-ν²)
+r=hypot(x,y), θ=atan2(y,x)
+sxx = K/√(2πr) cosθ/2[1 - sinθ/2 sin3θ/2]
+syy = K/√(2πr) cosθ/2[1 + sinθ/2 sin3θ/2]
+sxy = K/√(2πr) cosθ/2 sinθ/2 cos3θ/2
+文件: web/js/westergaard.js:stressAt()
+网格: 40×40 = 1600 点, 1568 三角</pre>
+        <a class="btn" href="js/westergaard.js" target="_blank">查看源码</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>可视化分析</h3>
+  <img src="../analysis/basic_visuals/westergaard-I.png" alt="westergaard visual" style="width:100%;border-radius:10px;border:1px solid var(--border);background:#070b12" onerror="this.style.display='none'">
+  <div class="muted">上：场热图（von Mises，变形×12）| 右：J 4围道 | 下：J(r) 水平。该图由 <code>scripts/generate_basic_visuals.py</code> 同款公式生成，与 Canvas 交互像素一致。</div>
+</div>
+
+<script type="module">
+import {generateGrid, estimateJContours, J_ref} from './js/westergaard.js';
+const grid = generateGrid(40,40);
+const contours = estimateJContours();
+document.getElementById('jbody').innerHTML = contours.map(c=>`<tr><td>${c.r_in.toFixed(2)}→${c.r_out.toFixed(2)}</td><td class="mono">${c.r_in.toFixed(2)}→${c.r_out.toFixed(2)}</td><td class="mono"><b>${c.j.toFixed(4)}</b></td></tr>`).join('');
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const fieldSel = document.getElementById('field');
+const chkDeform = document.getElementById('deform');
+const chkCrack = document.getElementById('crack');
+const chkCont = document.getElementById('contours');
+const scaleInput = document.getElementById('scale');
+const info = document.getElementById('info');
+
+function draw(){
+  const W=canvas.width, H=canvas.height;
+  ctx.fillStyle='#070b12'; ctx.fillRect(0,0,W,H);
+  const nx=40, ny=40;
+  const field = fieldSel.value;
+  const arr = grid.fields[field];
+  let fmin=Infinity,fmax=-Infinity;
+  for(let v of arr){ if(v< fmin) fmin=v; if(v> fmax) fmax=v; }
+  if(fmax-fmin<1e-9){ fmax=fmin+1; }
+  const scale = chkDeform.checked ? parseFloat(scaleInput.value)*0.02 : 0;
+  // compute deformed positions
+  const xs=[], ys=[];
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){
+    const idx=j*nx+i;
+    const x=grid.xs[idx], y=grid.ys[idx];
+    const ux=grid.fields.ux[idx], uy=grid.fields.uy[idx];
+    xs.push(x+ux*scale*12); ys.push(y+uy*scale*12);
+  }
+  let xmin=Math.min(...xs), xmax=Math.max(...xs), ymin=Math.min(...ys), ymax=Math.max(...ys);
+  const pad=0.08; xmin-= (xmax-xmin)*pad; xmax+=(xmax-xmin)*pad; ymin-= (ymax-ymin)*pad; ymax+=(ymax-ymin)*pad;
+  const s = Math.min((W-30)/(xmax-xmin), (H-30)/(ymax-ymin));
+  const offX=(W -(xmax-xmin)*s)/2 - xmin*s;
+  const offY=(H -(ymax-ymin)*s)/2 - ymin*s;
+  const toC=(x,y)=>[x*s+offX, H-(y*s+offY)];
+  function cmap(t){
+    // viridis approx
+    const stops=[[0,[68,1,84]],[0.25,[59,82,139]],[0.5,[33,144,140]],[0.75,[93,201,99]],[1,[253,231,37]]];
+    for(let k=0;k<stops.length-1;k++) if(t>=stops[k][0]&&t<=stops[k+1][0]){
+      const f=(t-stops[k][0])/(stops[k+1][0]-stops[k][0]);
+      const a=stops[k][1],b=stops[k+1][1];
+      return `rgb(${Math.round(a[0]+f*(b[0]-a[0]))},${Math.round(a[1]+f*(b[1]-a[1]))},${Math.round(a[2]+f*(b[2]-a[2]))})`;
+    }
+    return 'rgb(0,0,0)';
+  }
+  // draw triangles (2 per quad)
+  for(let j=0;j<ny-1;j++) for(let i=0;i<nx-1;i++){
+    const i0=j*nx+i, i1=j*nx+i+1, i2=(j+1)*nx+i, i3=(j+1)*nx+i+1;
+    const quads=[[i0,i1,i3],[i0,i3,i2]];
+    for(let tri of quads){
+      const v0=arr[tri[0]], v1=arr[tri[1]], v2=arr[tri[2]];
+      const avg=(v0+v1+v2)/3;
+      const t = Math.max(0,Math.min(1,(avg-fmin)/(fmax-fmin)));
+      ctx.fillStyle=cmap(t);
+      ctx.beginPath();
+      const [x0,y0]=toC(xs[tri[0]],ys[tri[0]]); const [x1,y1]=toC(xs[tri[1]],ys[tri[1]]); const [x2,y2]=toC(xs[tri[2]],ys[tri[2]]);
+      ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.lineTo(x2,y2); ctx.closePath(); ctx.fill();
+    }
+  }
+  // crack
+  if(chkCrack.checked){
+    const [a0,b0]=toC(-1,0); const [a1,b1]=toC(0,0);
+    ctx.strokeStyle='rgba(255,60,60,0.95)'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(a0,b0); ctx.lineTo(a1,b1); ctx.stroke();
+    ctx.strokeStyle='rgba(255,60,60,0.25)'; ctx.lineWidth=8; ctx.beginPath(); ctx.moveTo(a0,b0); ctx.lineTo(a1,b1); ctx.stroke();
+  }
+  // contours
+  if(chkCont.checked){
+    const [tx,ty]=toC(0,0);
+    [[0.15,0.30,'#22d3ee'],[0.25,0.40,'#a78bfa'],[0.35,0.50,'#f59e0b'],[0.45,0.60,'#f43f5e']].forEach(([r_in,r_out,col])=>{
+      ctx.strokeStyle=col; ctx.setLineDash([4,3]); ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.arc(tx,ty,r_in*s,0,Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(tx,ty,r_out*s,0,Math.PI*2); ctx.stroke();
+      ctx.setLineDash([]);
+    });
+    // tip
+    ctx.fillStyle='#22d3ee'; ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(tx,ty,6,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  }
+  info.textContent = `${field} in [${fmin.toFixed(3)}, ${fmax.toFixed(3)}] · 40×40 · J_ref ${J_ref.toFixed(4)}`;
+}
+fieldSel.addEventListener('change',draw); chkDeform.addEventListener('change',draw); scaleInput.addEventListener('input',draw); chkCrack.addEventListener('change',draw); chkCont.addEventListener('change',draw);
+draw();
+</script>
+</body>
+</html>

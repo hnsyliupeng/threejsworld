@@ -1,0 +1,11 @@
+:root{--bg:#0a0e14;--panel:#111821;--card:#151f2b;--border:#1e2a3a;--accent:#3b82f6;--text:#e6edf3;--muted:#8a9ab0;--ok:#22c55e}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.6}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;padding:12px 18px;background:rgba(10,14,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#3b82f6,#06b6d4);display:flex;align-items:center;justify-content:center;font-weight:800}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+canvas{width:100%;background:#070b12;border:1px solid var(--border);border-radius:10px}
+.mono{font-family:ui-monospace,monospace;font-size:12px}.muted{color:var(--muted);font-size:12px}
+.badge{padding:2px 8px;border-radius:999px;font-size:11px;border:1px solid var(--border)}.badge.ok{background:rgba(34,197,94,.15);color:var(--ok)}
+.btn{padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer}
