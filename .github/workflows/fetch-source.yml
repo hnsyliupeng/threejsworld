@@ -20,7 +20,11 @@ jobs:
           curl -sSL --retry 3 -A "Mozilla/5.0" "https://mecagent.com/_next/static/chunks/0yk-a2n40-din.css" -o source/styles.css
           curl -sSL --retry 3 -A "Mozilla/5.0" "https://mecagent.com/_next/static/chunks/1v5jy9d02de75.css" -o source/fonts.css
           curl -sSL --retry 3 -A "Mozilla/5.0" "https://mecagent.com/_next/static/chunks/2wx3d6pvoxewx.js" -o source/js/reveal.js
-          wc -c source/*.html source/*.css source/js/*.js
+          for c in 3vqplndhy3k6l 1sx-dyvqvww7z 26wnr0d6120ap 43xmalfjf0dmw turbopack-0xv-jefx_h48l 0brufqskezosu 02q622h047smc 2nzg9plkkgngg 0k_molztaec6b 02sw_mlwyvkfy 3uaro_o3qyjml 09pgcqu-r01hx 2vsdxm1z_29r0 0xercg-nd1q_k 2wx3d6pvoxewx 2kgjv-k1dnpoh; do
+            curl -sSL --retry 3 -A "Mozilla/5.0" "https://mecagent.com/_next/static/chunks/${c}.js" -o "source/js/${c}.js"
+          done
+          curl -sSL --retry 3 -A "Mozilla/5.0" "https://mecagent.com/brand/mecagent-logo-dark-ink.png" -o source/logo-dark-ink.png
+          wc -c source/*.html source/*.css source/js/*.js source/*.png
       - name: Extract SVG diagrams
         run: |
           python3 - <<'PY'
