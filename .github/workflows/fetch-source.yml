@@ -1,0 +1,49 @@
+name: Fetch source assets
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Fetch pages and styles
+        run: |
+          mkdir -p source/diagrams source/js
+          curl -sSL --retry 3 -A "Mozilla/5.0" "https://mecagent.com/ja/how-its-made" -o source/ja.html
+          curl -sSL --retry 3 -A "Mozilla/5.0" "https://mecagent.com/zh/how-its-made" -o source/zh.html
+          curl -sSL --retry 3 -A "Mozilla/5.0" "https://mecagent.com/_next/static/chunks/0yk-a2n40-din.css" -o source/styles.css
+          curl -sSL --retry 3 -A "Mozilla/5.0" "https://mecagent.com/_next/static/chunks/1v5jy9d02de75.css" -o source/fonts.css
+          curl -sSL --retry 3 -A "Mozilla/5.0" "https://mecagent.com/_next/static/chunks/2wx3d6pvoxewx.js" -o source/js/reveal.js
+          wc -c source/*.html source/*.css source/js/*.js
+      - name: Extract SVG diagrams
+        run: |
+          python3 - <<'PY'
+          import re, html, json, os
+          s = open('source/zh.html', encoding='utf-8').read()
+          # Find flight payload SVG strings: bN:T<len>,<svg ...>
+          # They may be split across self.__next_f.push chunks; join them first.
+          parts = re.findall(r'self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)', s, re.S)
+          flight = ''.join(json.loads('"' + p + '"') for p in parts)
+          svgs = re.findall(r'\b\d+:T\d+,<svg\b.*?</svg>', flight, re.S)
+          print('flight length', len(flight), 'svgs', len(svgs))
+          os.makedirs('source/diagrams', exist_ok=True)
+          for i, item in enumerate(svgs):
+              svg = item.split(',', 2)[2]
+              m = re.search(r'id="([a-z0-9-]+)-(?:arr|hatch|behind|noroll|flow|hot|mot|clip)', svg)
+              slug = m.group(1) if m else f'diagram-{i:02d}'
+              open(f'source/diagrams/{slug}.svg', 'w', encoding='utf-8').write(svg)
+              print(i, slug, len(svg))
+          # Also check count of <svg> in rendered DOM
+          print('rendered svg count', s.count('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"'))
+          PY
+      - name: Commit assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add source
+          git commit -m "Fetch source assets" || true
+          git push origin HEAD:${{ github.ref_name }}
